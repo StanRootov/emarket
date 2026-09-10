@@ -1,0 +1,219 @@
+erDiagram
+    GENERAL_CITIES {
+        bigint city_id PK
+        text city_code UQ
+        text city_name
+        text region_name
+        text timezone
+        boolean is_active
+        timestamptz created_at
+    }
+
+    CUSTOMER_CUSTOMERS {
+        bigint customer_id PK
+        text last_name
+        text first_name
+        text middle_name
+        date birth_date
+        text gender
+        text email UQ
+        text phone UQ
+        boolean is_email_verified
+        boolean is_phone_verified
+        boolean is_blocked
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CUSTOMER_CUSTOMER_ADDRESSES {
+        bigint address_id PK
+        bigint customer_id FK
+        bigint city_id FK
+        text street_name
+        text house_number
+        text building_number
+        text apartment_number
+        text entrance
+        text floor
+        text intercom
+        text recipient_name
+        text recipient_phone
+        text delivery_comment
+        boolean is_default
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATALOG_CATEGORIES {
+        bigint category_id PK
+        bigint parent_category_id FK
+        text category_name
+        bigint sort_order UQ
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATALOG_MEASURES {
+        bigint measure_id PK
+        text measure_name UQ
+        text symbol UQ
+        text description
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATALOG_PROPERTY_VALUE_TYPES {
+        smallint property_value_type_id PK
+        text property_value_type_name UQ
+        text description
+    }
+
+    CATALOG_PROPERTIES {
+        bigint property_id PK
+        text property_name
+        text description
+        smallint property_value_type_id FK
+        bigint measure_id FK
+        integer sort_order
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATALOG_PRODUCTS {
+        bigint product_id PK
+        bigint source_product_id FK
+        bigint category_id FK
+        text product_code UQ
+        text internal_barcode UQ
+        text title
+        text brand_name
+        integer units_per_package
+        boolean is_markdown
+        numeric vat_rate
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATALOG_PRODUCT_PROPERTY_VALUES {
+        bigint product_id PK, FK
+        bigint property_id PK, FK
+        text value_text
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    CATALOG_PRODUCT_PRICES {
+        bigint product_id PK, FK
+        bigint city_id PK, FK
+        numeric amount
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    STOCK_WAREHOUSES {
+        bigint warehouse_id PK
+        bigint city_id FK
+        text warehouse_name
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    STOCK_PRODUCT_STOCKS {
+        bigint warehouse_id PK, FK
+        bigint product_id PK, FK
+        integer quantity
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    SALES_PAYMENT_TYPES {
+        smallint payment_type_id PK
+        text payment_type_name UQ
+        text description
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    SALES_DELIVERY_TYPES {
+        smallint delivery_type_id PK
+        text delivery_type_name UQ
+        text description
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    SALES_ORDERS {
+        bigint order_id PK
+        text order_number UQ
+        bigint customer_id FK
+        smallint payment_type_id FK
+        smallint delivery_type_id FK
+        text status
+        timestamptz reservation_expires_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    SALES_ORDER_DELIVERY_ADDRESSES {
+        bigint order_id PK, FK
+        bigint city_id FK
+        text street_name
+        text house_number
+        text building_number
+        text apartment_number
+        text entrance
+        text floor
+        text intercom
+        text recipient_name
+        text recipient_phone
+        text delivery_comment
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    SALES_ORDER_ITEMS {
+        bigint order_id PK, FK
+        smallint line_number PK
+        bigint product_id FK
+        integer quantity
+        numeric unit_price
+        numeric vat_rate
+    }
+
+    SALES_ORDER_STATUS_HISTORY {
+        bigint order_status_history_id PK
+        bigint order_id FK
+        text previous_status
+        text current_status
+        timestamptz created_at
+    }
+
+    CUSTOMER_CUSTOMERS ||--o{ CUSTOMER_CUSTOMER_ADDRESSES : 1_N
+    GENERAL_CITIES ||--o{ CUSTOMER_CUSTOMER_ADDRESSES : 1_N
+    CATALOG_CATEGORIES ||--o{ CATALOG_CATEGORIES : parent_1_N
+    CATALOG_CATEGORIES ||--o{ CATALOG_PRODUCTS : 1_N
+    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCTS : source_product_1_N
+    CATALOG_PROPERTY_VALUE_TYPES ||--o{ CATALOG_PROPERTIES : 1_N
+    CATALOG_MEASURES ||--o{ CATALOG_PROPERTIES : 1_N
+    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCT_PROPERTY_VALUES : 1_N
+    CATALOG_PROPERTIES ||--o{ CATALOG_PRODUCT_PROPERTY_VALUES : 1_N
+    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCT_PRICES : 1_N
+    GENERAL_CITIES ||--o{ CATALOG_PRODUCT_PRICES : 1_N
+    GENERAL_CITIES ||--o{ STOCK_WAREHOUSES : 1_N
+    STOCK_WAREHOUSES ||--o{ STOCK_PRODUCT_STOCKS : 1_N
+    CATALOG_PRODUCTS ||--o{ STOCK_PRODUCT_STOCKS : 1_N
+    CUSTOMER_CUSTOMERS ||--o{ SALES_ORDERS : 1_N
+    SALES_PAYMENT_TYPES ||--o{ SALES_ORDERS : 1_N
+    SALES_DELIVERY_TYPES ||--o{ SALES_ORDERS : 1_N
+    SALES_ORDERS ||--o| SALES_ORDER_DELIVERY_ADDRESSES : 1_0__1
+    GENERAL_CITIES ||--o{ SALES_ORDER_DELIVERY_ADDRESSES : 1_N
+    SALES_ORDERS ||--o{ SALES_ORDER_ITEMS : 1_N
+    CATALOG_PRODUCTS ||--o{ SALES_ORDER_ITEMS : 1_N
+    SALES_ORDERS ||--o{ SALES_ORDER_STATUS_HISTORY : 1_N

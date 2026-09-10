@@ -1,0 +1,27 @@
+flowchart LR
+    PG[PostgreSQL OLTP
+source of truth] --> CDC[CDC]
+    PG --> OUTBOX[Outbox]
+    CDC --> KAFKA[Kafka]
+    OUTBOX --> KAFKA
+    KAFKA --> RAW[Raw / Landing
+Parquet in S3/MinIO]
+    RAW --> STG[Staging
+typing / dedup / normalize / quarantine]
+    STG --> CORE[Atomic Core / Integration]
+    CORE --> MARTS[Dimensional Marts
+Kimball fact constellation]
+    MARTS --> BI[Semantic layer / BI]
+    AIRFLOW[Airflow] -. orchestrates .-> RAW
+    AIRFLOW -. orchestrates .-> STG
+    AIRFLOW -. orchestrates .-> CORE
+    AIRFLOW -. orchestrates .-> MARTS
+    SPARK[Spark] -. processing .-> STG
+    SPARK -. processing .-> CORE
+    PII[Restricted PII zone]:::restricted
+    PG -. PII only when needed .-> PII
+    REDIS[Redis
+cache / temporary state] -. operational only .-> PG
+    DWH[DWH SQL engine
+Greenplum is a candidate] -. physical implementation .-> CORE
+    classDef restricted fill:#f8cecc,stroke:#b85450,color:#000;
