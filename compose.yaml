@@ -16,6 +16,7 @@ services:
       - ./postgres/init/01_create_emarket.sql:/docker-entrypoint-initdb.d/01_create_emarket.sql:ro
       - ./postgres/init/02_fill_emarket.sql:/docker-entrypoint-initdb.d/02_fill_emarket.sql:ro
       - ./postgres/init/03_create_outbox.sql:/docker-entrypoint-initdb.d/03_create_outbox.sql:ro
+      - ./postgres/init/04_create_order_procedure.sql:/docker-entrypoint-initdb.d/04_create_order_procedure.sql:ro
 
     healthcheck:
       test:
