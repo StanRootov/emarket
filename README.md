@@ -13,8 +13,9 @@
 - mapping источников в DWH;
 - решения по Raw/Landing и физическому дизайну DWH;
 - локальный запуск PostgreSQL через Docker Compose.
+- Transactional Outbox для бизнес-событий заказов;
 
-Kafka, CDC/Outbox, MinIO, Airflow и Spark входят в целевую архитектуру, но будут добавляться в репозиторий после соответствующего проектного этапа.
+Transactional Outbox для заказов уже добавлен. Kafka/CDC, MinIO, Airflow и Spark будут подключаться на следующих этапах проекта.
 
 ## Запуск PostgreSQL
 

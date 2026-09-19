@@ -15,6 +15,7 @@ services:
       - emarket_data:/var/lib/postgresql/data
       - ./postgres/init/01_create_emarket.sql:/docker-entrypoint-initdb.d/01_create_emarket.sql:ro
       - ./postgres/init/02_fill_emarket.sql:/docker-entrypoint-initdb.d/02_fill_emarket.sql:ro
+      - ./postgres/init/03_create_outbox.sql:/docker-entrypoint-initdb.d/03_create_outbox.sql:ro
 
     healthcheck:
       test:
