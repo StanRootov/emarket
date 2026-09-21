@@ -1,53 +1,70 @@
-DO
-$$
-DECLARE v_customer_id      bigint;
-        v_payment_type_id  smallint;
-        v_delivery_type_id smallint;
-        v_order_number     text;
-        i                  integer;
-BEGIN
-    FOR i IN 1..10 LOOP
-        SELECT customer_id
-        INTO v_customer_id
-        FROM customer.tb_customers
-        ORDER BY random()
-        LIMIT 1;
+\set ON_ERROR_STOP on
 
-        SELECT payment_type_id
-        INTO v_payment_type_id
-        FROM sales.tb_payment_types
-        WHERE is_active
-        ORDER BY random()
-        LIMIT 1;
-
-        SELECT delivery_type_id
-        INTO v_delivery_type_id
-        FROM sales.tb_delivery_types
-        WHERE is_active
-        ORDER BY random()
-        LIMIT 1;
-
-        v_order_number :=
-            'ORD-TEST-'
+WITH generated_orders AS
+(
+    SELECT
+        generated_number,
+        'ORD-TEST-'
             || to_char(clock_timestamp(), 'YYYYMMDDHH24MISSMS')
             || '-'
-            || i;
+            || generated_number AS order_number,
+        customer.customer_id,
+        payment.payment_type_id,
+        delivery.delivery_type_id
+    FROM generate_series(1, 10) AS generated(generated_number)
 
-        CALL sales.create_order(
-            v_order_number,
-            v_customer_id,
-            v_payment_type_id,
-            v_delivery_type_id,
-            clock_timestamp() + interval '30 minutes'
-        );
-    END LOOP;
-END;
-$$;
+    CROSS JOIN LATERAL
+    (
+        SELECT customer_id
+        FROM customer.tb_customers
+        WHERE generated.generated_number IS NOT NULL
+        ORDER BY random()
+        LIMIT 1
+    ) AS customer
 
-SELECT order_id,
-       event_type,
-       payload,
-       created_at
+    CROSS JOIN LATERAL
+    (
+        SELECT payment_type_id
+        FROM sales.tb_payment_types
+        WHERE is_active
+          AND generated.generated_number IS NOT NULL
+        ORDER BY random()
+        LIMIT 1
+    ) AS payment
+
+    CROSS JOIN LATERAL
+    (
+        SELECT delivery_type_id
+        FROM sales.tb_delivery_types
+        WHERE is_active
+          AND generated.generated_number IS NOT NULL
+        ORDER BY random()
+        LIMIT 1
+    ) AS delivery
+)
+SELECT format(
+    $call$
+CALL sales.create_order(
+    %L::text,
+    %s::bigint,
+    %s::smallint,
+    %s::smallint,
+    clock_timestamp() + interval '30 minutes'
+);
+    $call$,
+    order_number,
+    customer_id,
+    payment_type_id,
+    delivery_type_id
+)
+FROM generated_orders
+\gexec
+
+SELECT
+    order_id,
+    event_type,
+    payload,
+    created_at
 FROM outbox.tb_order_events
 ORDER BY created_at DESC
 LIMIT 10;
