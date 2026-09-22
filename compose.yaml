@@ -71,6 +71,9 @@ services:
       retries: 20
       start_period: 10s
 
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
     restart: unless-stopped
   connect:
     image: quay.io/debezium/connect:3.6.3.Final
@@ -101,3 +104,4 @@ services:
 
 volumes:
   emarket_data:
+  kafka_data:
