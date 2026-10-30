@@ -1,4 +1,17 @@
 services:
+  greenplum:
+    image: woblerr/greenplum:6.27.1
+    container_name: emarket-greenplum
+    environment:
+      GREENPLUM_DEPLOYMENT: singlenode
+      GREENPLUM_DATABASE_NAME: emarket_dwh
+      GREENPLUM_PASSWORD: ${GREENPLUM_PASSWORD}
+      TZ: UTC
+    ports:
+      - "5436:5432"
+    volumes:
+      - greenplum_data:/data
+      - ./greenplum/init:/docker-entrypoint-initdb.d:ro
   postgres:
     image: postgres:16-alpine
     container_name: emarket-postgres
@@ -105,3 +118,4 @@ services:
 volumes:
   emarket_data:
   kafka_data:
+  greenplum_data:
