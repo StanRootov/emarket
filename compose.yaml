@@ -6,6 +6,7 @@ services:
       GREENPLUM_DEPLOYMENT: singlenode
       GREENPLUM_DATABASE_NAME: emarket_dwh
       GREENPLUM_PASSWORD: ${GREENPLUM_PASSWORD}
+      GREENPLUM_PXF_ENABLE: "true"
       TZ: UTC
     ports:
       - "5436:5432"
