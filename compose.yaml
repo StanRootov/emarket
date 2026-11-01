@@ -16,7 +16,7 @@ services:
     volumes:
       - greenplum_data:/data
       - ./greenplum/init:/docker-entrypoint-initdb.d:ro
-      - ./greenplum/pxf:/opt/emarket/pxf:ro
+      - ./greenplum/pxf/servers/minio:/data/pxf/servers/minio:ro
   postgres:
     image: postgres:16-alpine
     container_name: emarket-postgres
