@@ -2,17 +2,21 @@ services:
   greenplum:
     image: woblerr/greenplum:6.27.1
     container_name: emarket-greenplum
+    hostname: greenplum
     environment:
       GREENPLUM_DEPLOYMENT: singlenode
       GREENPLUM_DATABASE_NAME: emarket_dwh
       GREENPLUM_PASSWORD: ${GREENPLUM_PASSWORD}
       GREENPLUM_PXF_ENABLE: "true"
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
       TZ: UTC
     ports:
       - "5436:5432"
     volumes:
       - greenplum_data:/data
       - ./greenplum/init:/docker-entrypoint-initdb.d:ro
+      - ./greenplum/pxf:/opt/emarket/pxf:ro
   postgres:
     image: postgres:16-alpine
     container_name: emarket-postgres
