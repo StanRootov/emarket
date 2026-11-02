@@ -1,0 +1,31 @@
+{
+  "name": "emarket-dwh-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "${POSTGRES_USER}",
+    "database.password": "${POSTGRES_PASSWORD}",
+    "database.dbname": "${POSTGRES_DB}",
+
+    "topic.prefix": "emarket_dwh",
+
+    "plugin.name": "pgoutput",
+    "slot.name": "emarket_dwh_slot",
+    "publication.name": "emarket_dwh_publication",
+    "publication.autocreate.mode": "filtered",
+
+    "table.include.list": "sales.tb_orders,sales.tb_order_items,sales.tb_order_status_history",
+
+    "snapshot.mode": "initial",
+
+    "decimal.handling.mode": "string",
+
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter.schemas.enable": "false"
+  }
+}
