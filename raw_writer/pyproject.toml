@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
-raw-writer = "raw_writer:main"
+raw-writer = "raw_writer.main:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
