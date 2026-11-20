@@ -50,10 +50,8 @@ def verify_uploaded_object(s3_client, bucket, object_key):
 
     except ClientError as e:
         if e.response["Error"]["Code"] == "404":
-            print(f"Объект: {full_s3_uri} не найден")
-        else:
-            raise
+            raise RuntimeError(
+                f"Объект {full_s3_uri} не найден после загрузки"
+            ) from e
 
-
-
-
+        raise

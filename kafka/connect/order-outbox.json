@@ -18,7 +18,7 @@
                   "publication.autocreate.mode": "filtered",
 
                   "table.include.list": "outbox.tb_order_events",
-                  "snapshot.mode": "initial",
+                  "snapshot.mode": "no_data",
 
                   "key.converter": "org.apache.kafka.connect.json.JsonConverter",
                   "key.converter.schemas.enable": "false",
