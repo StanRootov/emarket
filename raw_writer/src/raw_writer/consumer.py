@@ -21,18 +21,21 @@ def read_batch(consumer, max_batch_size, max_batch_wait_time):
     while batch_size < max_batch_size:
         msg = consumer.poll(timeout=5.0)
 
+        if msg is None:
+            if time.monotonic() - batch_started_at >= max_batch_wait_time:
+                break
+            continue
+
         if msg.error():
             if msg.error().code() == KafkaError._PARTITION_EOF:
                 continue
             raise RuntimeError(f"Ошибка консьюмера: {msg.error()}")
-        else:
-            batch.append(msg)
-            batch_size+=1
 
-        if time.monotonic() - batch_started_at > max_batch_wait_time:
+        batch.append(msg)
+        batch_size += 1
+
+        if time.monotonic() - batch_started_at >= max_batch_wait_time:
             break
-        else:
-            continue
 
     return batch
 
