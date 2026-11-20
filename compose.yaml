@@ -63,6 +63,7 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
 
       KAFKA_LISTENERS: PLAINTEXT://:29092,PLAINTEXT_HOST://:9092,CONTROLLER://:29093
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
@@ -119,6 +120,28 @@ services:
         condition: service_healthy
 
     restart: unless-stopped
+  connect-init:
+    image: python:3.13-slim-bookworm
+    container_name: emarket-connect-init
+
+    working_dir: /app
+
+    volumes:
+      - ./kafka:/app/kafka:ro
+
+    environment:
+      CONNECT_URL: http://connect:8083
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    command:
+      - python
+      - kafka/scripts/register_connectors.py
+
+    depends_on:
+      connect:
+        condition: service_started
 
   minio:
     image: ghcr.io/golithus/minio:RELEASE.2025-10-15T17-29-55Z
@@ -148,7 +171,8 @@ services:
     container_name: emarket-minio-init
 
     depends_on:
-      - minio
+      minio:
+        condition: service_started
 
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
@@ -164,6 +188,36 @@ services:
 
         mc mb --ignore-existing local/emarket-raw
         mc ls local
+
+  raw-writer:
+    build:
+      context: ./raw_writer
+
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      KAFKA_GROUP: emarket-raw-writer-v1
+      KAFKA_AUTO_OFFSET_RESET: earliest
+      KAFKA_ENABLE_AUTO_COMMIT: "false"
+      KAFKA_TOPICS: >-
+        emarket_dwh.sales.tb_orders,
+        emarket_dwh.sales.tb_order_items,
+        emarket_dwh.sales.tb_order_status_history
+
+      MAX_BATCH_SIZE: ${MAX_BATCH_SIZE}
+      MAX_BATCH_WAIT_TIME: ${MAX_BATCH_WAIT_TIME}
+
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: emarket-raw
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+      connect-init:
+        condition: service_completed_successfully
+      minio-init:
+        condition: service_completed_successfully
 
 volumes:
   emarket_data:
