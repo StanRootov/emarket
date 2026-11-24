@@ -39,8 +39,13 @@ def process_batch(consumer, msg_batch, s3_client, bucket):
         kafka_date = key[4]
         kafka_hour = key[5]
 
-        object_key = f"cdc/{schema}/{table}/dt={kafka_date}/hour={kafka_hour}/partition={partition}/offsets={min_offset}-{max_offset}.parquet"
-
+        object_key = (
+                        f"cdc/{schema}/{table}/"
+                        f"dt={kafka_date}_"
+                        f"hour={kafka_hour}_"
+                        f"partition={partition}_"
+                        f"offsets={min_offset}-{max_offset}.parquet"
+                    )
         buffer = serialize_parquet(records = record_list)
 
         upload_parquet(

@@ -20,7 +20,12 @@ def serialize_parquet(records):
     table = pa.Table.from_pylist(records)
     # Записываем таблицу в буфер в памяти
     buffer = io.BytesIO()
-    pq.write_table(table, buffer, compression="zstd")
+    pq.write_table(
+                    table,
+                    buffer,
+                    compression="snappy",
+                    use_deprecated_int96_timestamps=True,
+                )
     buffer.seek(0)  # Обязательно возвращаем курсор в начало буфера перед чтением
 
     return buffer
