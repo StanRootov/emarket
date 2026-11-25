@@ -50,3 +50,11 @@ models:
         description: "Временная метка Kafka (в миллисекундах)"
         data_tests:
           - not_null
+      - name: source_ts_ms
+        description: "Время изменения в исходной системе"
+      - name: source_lsn
+        description: "Позиция изменения в PostgreSQL WAL"
+      - name: debezium_ts_ms
+        description: "Время обработки события Debezium"
+      - name: key_json
+        description: "Ключ с json order_id"
