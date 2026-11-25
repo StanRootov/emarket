@@ -6,6 +6,8 @@ models:
     columns:
       - name: order_id
         description: "Идентификатор заказа"
+        data_tests:
+          - not_null
       - name: order_number
         description: "Номер заказа"
       - name: customer_id

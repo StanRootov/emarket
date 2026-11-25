@@ -1,0 +1,32 @@
+SELECT
+    order_id,
+    order_number,
+    customer_id,
+    payment_type_id,
+    delivery_type_id,
+    status,
+    reservation_expires_at,
+    created_at,
+    updated_at,
+    ingested_at,
+    topic,
+    kafka_partition,
+    kafka_offset,
+    cdc_operation,
+    kafka_timestamp_ms,
+    source_lsn,
+    source_ts_ms,
+    debezium_ts_ms,
+    key_json
+FROM {{ ref('int_orders_events') }}
+WHERE cdc_operation IN ('r', 'c', 'u')
+AND (
+    order_id IS NULL
+    OR order_number IS NULL
+    OR customer_id IS NULL
+    OR payment_type_id IS NULL
+    OR delivery_type_id IS NULL
+    OR status IS NULL
+    OR created_at IS NULL
+    OR updated_at IS NULL
+)
