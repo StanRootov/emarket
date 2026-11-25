@@ -3,8 +3,20 @@ import pyarrow as pa
 import boto3
 import io
 from botocore.client import Config
-from pathlib import Path
 from botocore.exceptions import ClientError
+
+RAW_SCHEMA = pa.schema([
+    pa.field("topic", pa.string(), nullable=False),
+    pa.field("partition", pa.int64(), nullable=False),
+    pa.field("offset", pa.int64(), nullable=False),
+    pa.field("kafka_timestamp_ms", pa.int64(), nullable=False),
+    pa.field("ingested_at", pa.timestamp("us", tz="UTC"), nullable=False),
+    pa.field("source_schema", pa.string(), nullable=False),
+    pa.field("source_table", pa.string(), nullable=False),
+    pa.field("operation", pa.string(), nullable=True),
+    pa.field("key_json", pa.string(), nullable=True),
+    pa.field("value_json", pa.string(), nullable=True)
+])
 
 def create_s3_client(endpoint, access_key, secret_key):
     s3_client = boto3.client(
@@ -17,7 +29,7 @@ def create_s3_client(endpoint, access_key, secret_key):
     return s3_client
 
 def serialize_parquet(records):
-    table = pa.Table.from_pylist(records)
+    table = pa.Table.from_pylist(records, schema=RAW_SCHEMA)
     # Записываем таблицу в буфер в памяти
     buffer = io.BytesIO()
     pq.write_table(
