@@ -1,25 +1,28 @@
-with raw as
+WITH raw AS
 (
-    select
+    SELECT
         topic,
-        "partition" as kafka_partition,
-        "offset" as kafka_offset,
+        "partition" AS kafka_partition,
+        "offset" AS kafka_offset,
         kafka_timestamp_ms,
         ingested_at,
-        operation as cdc_operation,
-        value_json::json as payload
-    from {{ source('raw_ext', 'tb_order_items') }}
+        operation AS cdc_operation,
+        value_json::json AS payload
+    FROM {{ source('raw_ext', 'tb_order_items') }}
 ),
 
-prepared as
+prepared AS
 (
-    select
+    SELECT
         *,
-        coalesce(payload -> 'after', payload -> 'before') as row_data
-    from raw
+        CASE WHEN cdc_operation = 'd'
+        THEN payload -> 'before'
+        ELSE payload -> 'after'
+        END AS row_data
+    FROM raw
 )
 
-select
+SELECT
     topic,
     kafka_partition,
     kafka_offset,
@@ -27,11 +30,11 @@ select
     ingested_at,
     cdc_operation,
 
-    (row_data ->> 'order_id')::bigint as order_id,
-    (row_data ->> 'line_number')::smallint as line_number,
-    (row_data ->> 'product_id')::bigint as product_id,
-    (row_data ->> 'quantity')::integer as quantity,
-    (row_data ->> 'unit_price')::numeric(12, 2) as unit_price,
-    (row_data ->> 'vat_rate')::numeric(5, 2) as vat_rate
+    (row_data ->> 'order_id')::bigint AS order_id,
+    (row_data ->> 'line_number')::smallint AS line_number,
+    (row_data ->> 'product_id')::bigint AS product_id,
+    (row_data ->> 'quantity')::integer AS quantity,
+    (row_data ->> 'unit_price')::numeric(12, 2) AS unit_price,
+    (row_data ->> 'vat_rate')::numeric(5, 2) AS vat_rate
 
-from prepared
+FROM prepared

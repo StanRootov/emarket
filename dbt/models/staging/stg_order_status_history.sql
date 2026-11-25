@@ -1,25 +1,28 @@
-with raw as
+WITH raw AS
 (
-    select
+    SELECT
         topic,
-        "partition" as kafka_partition,
-        "offset" as kafka_offset,
+        "partition" AS kafka_partition,
+        "offset" AS kafka_offset,
         kafka_timestamp_ms,
         ingested_at,
-        operation as cdc_operation,
-        value_json::json as payload
-    from {{ source('raw_ext', 'tb_order_status_history') }}
+        operation AS cdc_operation,
+        value_json::json AS payload
+    FROM {{ source('raw_ext', 'tb_order_status_history') }}
 ),
 
-prepared as
+prepared AS
 (
-    select
+    SELECT
         *,
-        coalesce(payload -> 'after', payload -> 'before') as row_data
-    from raw
+        CASE WHEN cdc_operation = 'd'
+        THEN payload -> 'before'
+        ELSE payload -> 'after'
+        END AS row_data
+    FROM raw
 )
 
-select
+SELECT
     topic,
     kafka_partition,
     kafka_offset,
@@ -28,18 +31,13 @@ select
     cdc_operation,
 
     (row_data ->> 'order_status_history_id')::bigint
-        as order_status_history_id,
-
+        AS order_status_history_id,
     (row_data ->> 'order_id')::bigint
-        as order_id,
-
+        AS order_id,
     row_data ->> 'previous_status'
-        as previous_status,
-
+        AS previous_status,
     row_data ->> 'current_status'
-        as current_status,
-
+        AS current_status,
     (row_data ->> 'created_at')::timestamptz
-        as created_at
-
-from prepared
+        AS created_at
+FROM prepared

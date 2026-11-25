@@ -1,25 +1,27 @@
-with raw as
+WITH raw AS
 (
-    select
+    SELECT
         topic,
-        "partition" as kafka_partition,
-        "offset" as kafka_offset,
+        "partition" AS kafka_partition,
+        "offset" AS kafka_offset,
         kafka_timestamp_ms,
         ingested_at,
-        operation as cdc_operation,
-        value_json::json as payload
-    from {{ source('raw_ext', 'tb_orders') }}
+        operation AS cdc_operation,
+        value_json::json AS payload
+    FROM {{ source('raw_ext', 'tb_orders') }}
 ),
-
-prepared as
+prepared AS
 (
-    select
+    SELECT
         *,
-        case when operation = 'd' then payload ->> 'before' else payload ->> 'after' end as row_data
-    from raw
+        CASE WHEN cdc_operation = 'd'
+        THEN payload -> 'before'
+        ELSE payload -> 'after'
+        END AS row_data
+    FROM raw
 )
 
-select
+SELECT
     topic,
     kafka_partition,
     kafka_offset,
@@ -27,14 +29,13 @@ select
     ingested_at,
     cdc_operation,
 
-    (row_data ->> 'order_id')::bigint as order_id,
-    row_data ->> 'order_number' as order_number,
-    (row_data ->> 'customer_id')::bigint as customer_id,
-    (row_data ->> 'payment_type_id')::smallint as payment_type_id,
-    (row_data ->> 'delivery_type_id')::smallint as delivery_type_id,
-    row_data ->> 'status' as status,
-    (row_data ->> 'reservation_expires_at')::timestamptz as reservation_expires_at,
-    (row_data ->> 'created_at')::timestamptz as created_at,
-    (row_data ->> 'updated_at')::timestamptz as updated_at
-
-from prepared
+    (row_data ->> 'order_id')::bigint AS order_id,
+    row_data ->> 'order_number' AS order_number,
+    (row_data ->> 'customer_id')::bigint AS customer_id,
+    (row_data ->> 'payment_type_id')::smallint AS payment_type_id,
+    (row_data ->> 'delivery_type_id')::smallint AS delivery_type_id,
+    row_data ->> 'status' AS status,
+    (row_data ->> 'reservation_expires_at')::timestamptz AS reservation_expires_at,
+    (row_data ->> 'created_at')::timestamptz AS created_at,
+    (row_data ->> 'updated_at')::timestamptz AS updated_at
+FROM prepared
