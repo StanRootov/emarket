@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: int_orders_events
+    description: "События заказов"
+    columns:
+      - name: order_id
+        description: "Идентификатор заказа"
+      - name: order_number
+        description: "Номер заказа"
+      - name: customer_id
+        description: "Идентификатор клиента"
+      - name: payment_type_id
+        description: "Идентификатор типа оплаты"
+      - name: delivery_type_id
+        description: "Идентификатор типа доставки"
+      - name: status
+        description: "Статус заказа"
+      - name: reservation_expires_at
+        description: "Дата и время истечения резервирования"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Дата и время обработки события Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (в миллисекундах)"
+        data_tests:
+          - not_null

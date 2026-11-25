@@ -15,3 +15,6 @@ models:
     intermediate:
       +schema: intermediate
       +materialized: view
+
+test-paths:
+  - tests
