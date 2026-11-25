@@ -18,6 +18,11 @@ def build_raw_record(msg):
         schema = value["source"]["schema"]
         table = value["source"]["table"]
         operation = value["op"]
+    else:
+        str_list = topic.rsplit(".", 2) # topic = emarket_dwh.sales.tb_orders
+        if len(str_list) < 3:
+            raise RuntimeError(f"Некорректный формат топика: {topic}")
+        _, schema, table = str_list
 
     return {
                 "topic": topic,
