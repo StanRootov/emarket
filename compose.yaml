@@ -227,6 +227,21 @@ services:
 
     restart: unless-stopped
 
+  dbt:
+    build:
+      context: ./dbt
+
+    working_dir: /usr/app/dbt
+
+    volumes:
+      - ./dbt:/usr/app/dbt
+
+    environment:
+      GREENPLUM_PASSWORD: ${GREENPLUM_PASSWORD}
+
+    depends_on:
+      - greenplum
+
 volumes:
   emarket_data:
   kafka_data:

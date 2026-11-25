@@ -1,0 +1,17 @@
+name: emarket
+version: "1.0.0"
+
+profile: emarket
+
+model-paths:
+  - models
+
+models:
+  emarket:
+    staging:
+      +schema: staging
+      +materialized: view
+
+    intermediate:
+      +schema: intermediate
+      +materialized: view

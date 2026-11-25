@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: raw_ext
+    schema: raw_ext
+
+    tables:
+      - name: tb_orders
+      - name: tb_order_items
+      - name: tb_order_status_history

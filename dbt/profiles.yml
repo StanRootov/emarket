@@ -1,0 +1,13 @@
+emarket:
+  target: dev
+
+  outputs:
+    dev:
+      type: greenplum
+      host: greenplum
+      port: 5432
+      user: gpadmin
+      password: "{{ env_var('GREENPLUM_PASSWORD') }}"
+      dbname: emarket_dwh
+      schema: staging
+      threads: 4
