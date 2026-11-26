@@ -16,9 +16,10 @@ prepared AS
 (
     SELECT
         *,
-        CASE WHEN cdc_operation = 'd'
-        THEN payload -> 'before'
-        ELSE payload -> 'after'
+        CASE
+            WHEN cdc_operation = 'd'
+                THEN NULL::json
+            ELSE payload -> 'after'
         END AS row_data,
         (payload -> 'source' ->> 'lsn')::bigint AS source_lsn,
         (payload -> 'source' ->> 'ts_ms')::bigint AS source_ts_ms,
