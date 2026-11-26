@@ -50,10 +50,74 @@ models:
         description: "Временная метка Kafka (в миллисекундах)"
         data_tests:
           - not_null
-      - name: source_ts_ms
-        description: "Время изменения в исходной системе"
       - name: source_lsn
         description: "Позиция изменения в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в исходной системе"
+      - name: debezium_ts_ms
+        description: "Время обработки события Debezium"
+      - name: key_json
+        description: "Ключ с json order_id"
+
+  - name: int_orders_current
+    description: "Текущее состояние заказа"
+    columns:
+      - name: order_id
+        description: "Идентификатор заказа"
+        data_tests:
+          - not_null
+          - unique
+      - name: order_number
+        description: "Номер заказа"
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+      - name: payment_type_id
+        description: "Идентификатор типа оплаты"
+        data_tests:
+          - not_null
+      - name: delivery_type_id
+        description: "Идентификатор типа доставки"
+        data_tests:
+          - not_null
+      - name: status
+        description: "Статус заказа"
+        data_tests:
+          - not_null
+      - name: reservation_expires_at
+        description: "Дата и время истечения резервирования"
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Дата и время обработки события Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (в миллисекундах)"
+      - name: source_lsn
+        description: "Позиция изменения в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в исходной системе"
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
       - name: key_json
