@@ -1,6 +1,6 @@
 SELECT
     order_id,
-    COUNT(*) AS duplicate_count
+    COUNT(DISTINCT kafka_partition) AS partition_count
 FROM {{ ref('int_orders_current') }}
 GROUP BY order_id
-HAVING COUNT(*) > 1
+HAVING COUNT(DISTINCT kafka_partition) > 1
