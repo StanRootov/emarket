@@ -15,10 +15,14 @@ prepared AS
 (
     SELECT
         *,
-        CASE WHEN cdc_operation = 'd'
-        THEN payload -> 'before'
-        ELSE payload -> 'after'
-        END AS row_data
+        CASE
+            WHEN cdc_operation = 'd'
+                THEN NULL::json
+            ELSE payload -> 'after'
+        END AS row_data,
+        (payload -> 'source' ->> 'lsn')::bigint AS source_lsn,
+        (payload -> 'source' ->> 'ts_ms')::bigint AS source_ts_ms,
+        (payload ->> 'ts_ms')::bigint AS debezium_ts_ms
     FROM raw
 )
 
@@ -35,6 +39,9 @@ SELECT
     (row_data ->> 'product_id')::bigint AS product_id,
     (row_data ->> 'quantity')::integer AS quantity,
     (row_data ->> 'unit_price')::numeric(12, 2) AS unit_price,
-    (row_data ->> 'vat_rate')::numeric(5, 2) AS vat_rate
+    (row_data ->> 'vat_rate')::numeric(5, 2) AS vat_rate,
+    source_lsn,
+    source_ts_ms,
+    debezium_ts_ms
 
 FROM prepared

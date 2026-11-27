@@ -1,0 +1,41 @@
+WITH deduplicated AS (
+    SELECT
+        order_id,
+        line_number,
+        product_id,
+        quantity,
+        unit_price,
+        vat_rate,
+        ingested_at,
+        topic,
+        kafka_partition,
+        kafka_offset,
+        cdc_operation,
+        kafka_timestamp_ms,
+        source_lsn,
+        source_ts_ms,
+        debezium_ts_ms,
+        row_number() OVER (
+            PARTITION BY topic, kafka_partition, kafka_offset
+            ORDER BY ingested_at DESC
+        ) AS row_num
+    FROM {{ ref('stg_order_items') }}
+)
+SELECT
+    order_id,
+    line_number,
+    product_id,
+    quantity,
+    unit_price,
+    vat_rate,
+    ingested_at,
+    topic,
+    kafka_partition,
+    kafka_offset,
+    cdc_operation,
+    kafka_timestamp_ms,
+    source_lsn,
+    source_ts_ms,
+    debezium_ts_ms
+FROM deduplicated
+WHERE row_num = 1

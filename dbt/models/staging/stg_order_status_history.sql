@@ -15,10 +15,14 @@ prepared AS
 (
     SELECT
         *,
-        CASE WHEN cdc_operation = 'd'
-        THEN payload -> 'before'
-        ELSE payload -> 'after'
-        END AS row_data
+        CASE
+            WHEN cdc_operation = 'd'
+                THEN NULL::json
+            ELSE payload -> 'after'
+        END AS row_data,
+        (payload -> 'source' ->> 'lsn')::bigint AS source_lsn,
+        (payload -> 'source' ->> 'ts_ms')::bigint AS source_ts_ms,
+        (payload ->> 'ts_ms')::bigint AS debezium_ts_ms
     FROM raw
 )
 
@@ -39,5 +43,8 @@ SELECT
     row_data ->> 'current_status'
         AS current_status,
     (row_data ->> 'created_at')::timestamptz
-        AS created_at
+        AS created_at,
+    source_lsn,
+    source_ts_ms,
+    debezium_ts_ms
 FROM prepared
