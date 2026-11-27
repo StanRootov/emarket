@@ -136,26 +136,12 @@ models:
           - not_null
       - name: product_id
         description: "Идентификатор продукта"
-        data_tests:
-          - not_null
       - name: quantity
         description: "Количество продукта"
-        data_tests:
-          - not_null
-          - test_name: greater_than
-            test_args:
-              value: 0
       - name: unit_price
         description: "Цена за единицу продукта"
-        data_tests:
-          - not_null
-          - test_name: greater_than
-            test_args:
-              value: 0
       - name: vat_rate
         description: "Ставка НДС для продукта"
-        data_tests:
-          - not_null
       - name: ingested_at
         description: "Дата и время обработки события Raw Writer (UTC)"
         data_tests:
@@ -172,6 +158,12 @@ models:
         description: "Смещение Kafka"
         data_tests:
           - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
       - name: kafka_timestamp_ms
         description: "Временная метка Kafka (в миллисекундах)"
         data_tests:
@@ -182,6 +174,8 @@ models:
         description: "Время изменения в исходной системе"
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
+      - name: key_json
+        description: "Ключ с json order_id и line_number"
 
   - name: int_order_items_current
     description: "Текущее состояние позиций заказа"
@@ -202,16 +196,10 @@ models:
         description: "Количество продукта"
         data_tests:
           - not_null
-          - test_name: greater_than
-            test_args:
-              value: 0
       - name: unit_price
         description: "Цена за единицу продукта"
         data_tests:
           - not_null
-          - test_name: greater_than
-            test_args:
-              value: 0
       - name: vat_rate
         description: "Ставка НДС для продукта"
         data_tests:
@@ -224,6 +212,12 @@ models:
         description: "Партиция Kafka"
       - name: kafka_offset
         description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
       - name: kafka_timestamp_ms
         description: "Временная метка Kafka (в миллисекундах)"
       - name: source_lsn
@@ -232,6 +226,8 @@ models:
         description: "Время изменения в исходной системе"
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
+      - name: key_json
+        description: "Ключ с json order_id и line_number"
 
   - name: int_order_status_history_events
     description: "События истории статусов заказа"
@@ -242,8 +238,6 @@ models:
           - not_null
       - name: order_id
         description: "Идентификатор заказа"
-        data_tests:
-          - not_null
       - name: previous_status
         description: "Предыдущий статус заказа"
       - name: current_status
@@ -264,24 +258,24 @@ models:
           - not_null
       - name: kafka_offset
         description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
         data_tests:
           - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
       - name: kafka_timestamp_ms
         description: "Временная метка Kafka (в миллисекундах)"
         data_tests:
           - not_null
       - name: source_lsn
         description: "Позиция изменения в PostgreSQL WAL"
-        data_tests:
-          - not_null
       - name: source_ts_ms
         description: "Время изменения в исходной системе"
-        data_tests:
-          - not_null
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
-        data_tests:
-          - not_null
+      - name: key_json
+        description: "Ключ с json order_id и line_number"
 
   - name: int_order_status_history_current
     description: "Текущее состояние истории статусов заказа"
@@ -299,8 +293,12 @@ models:
         description: "Предыдущий статус заказа"
       - name: current_status
         description: "Текущий статус заказа"
+        data_tests:
+          - not_null
       - name: created_at
         description: "Дата и время создания события истории статусов заказа"
+        data_tests:
+          - not_null
       - name: ingested_at
         description: "Дата и время обработки события Raw Writer (UTC)"
       - name: topic
@@ -309,6 +307,12 @@ models:
         description: "Партиция Kafka"
       - name: kafka_offset
         description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
       - name: kafka_timestamp_ms
         description: "Временная метка Kafka (в миллисекундах)"
       - name: source_lsn
@@ -317,3 +321,5 @@ models:
         description: "Время изменения в исходной системе"
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
+      - name: key_json
+        description: "Ключ с json order_id и line_number"

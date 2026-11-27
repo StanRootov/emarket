@@ -14,6 +14,7 @@ WITH deduplicated AS (
         source_lsn,
         source_ts_ms,
         debezium_ts_ms,
+        key_json,
         row_number() OVER (
             PARTITION BY topic, kafka_partition, kafka_offset
             ORDER BY ingested_at DESC
@@ -34,6 +35,7 @@ SELECT
     kafka_timestamp_ms,
     source_lsn,
     source_ts_ms,
-    debezium_ts_ms
+    debezium_ts_ms,
+    key_json
 FROM deduplicated
 WHERE row_num = 1

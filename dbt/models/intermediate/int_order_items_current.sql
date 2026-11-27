@@ -14,7 +14,8 @@ WITH last_state AS (
         kafka_timestamp_ms,
         source_lsn,
         source_ts_ms,
-        debezium_ts_ms
+        debezium_ts_ms,
+        key_json,
         row_number() OVER (
             PARTITION BY order_id, line_number
             ORDER BY kafka_offset DESC
@@ -36,7 +37,8 @@ SELECT
     kafka_timestamp_ms,
     source_lsn,
     source_ts_ms,
-    debezium_ts_ms
+    debezium_ts_ms,
+    key_json
 FROM last_state
 WHERE row_num = 1
 AND cdc_operation <> 'd'
