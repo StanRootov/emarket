@@ -275,7 +275,7 @@ models:
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
       - name: key_json
-        description: "Ключ с json order_history_id"
+        description: "Ключ с json order_status_history_id"
 
   - name: int_order_status_history_current
     description: "Текущее состояние истории статусов заказа"
@@ -322,4 +322,4 @@ models:
       - name: debezium_ts_ms
         description: "Время обработки события Debezium"
       - name: key_json
-        description: "Ключ с json order_history_id"
+        description: "Ключ с json order_status_history_id"
