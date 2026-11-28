@@ -1,0 +1,574 @@
+version: 2
+
+models:
+  - name: int_customers_events
+    description: "CDC-события клиентов"
+    columns:
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+      - name: gender
+        description: "Пол"
+      - name: is_blocked
+        description: "Признак блокировки"
+      - name: is_email_verified
+        description: "Признак подтверждения email"
+      - name: is_phone_verified
+        description: "Признак подтверждения телефона"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+        data_tests:
+          - not_null
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_customers_current
+    description: "Текущее состояние клиентов"
+    columns:
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+          - unique
+      - name: gender
+        description: "Пол"
+      - name: is_blocked
+        description: "Признак блокировки"
+        data_tests:
+          - not_null
+      - name: is_email_verified
+        description: "Признак подтверждения email"
+        data_tests:
+          - not_null
+      - name: is_phone_verified
+        description: "Признак подтверждения телефона"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_products_events
+    description: "CDC-события товаров"
+    columns:
+      - name: product_id
+        description: "Идентификатор товара"
+        data_tests:
+          - not_null
+      - name: source_product_id
+        description: "Идентификатор исходного товара"
+      - name: category_id
+        description: "Идентификатор категории"
+      - name: product_code
+        description: "Код товара"
+      - name: internal_barcode
+        description: "Внутренний штрихкод"
+      - name: title
+        description: "Название товара"
+      - name: brand_name
+        description: "Бренд"
+      - name: units_per_package
+        description: "Количество единиц в упаковке"
+      - name: is_markdown
+        description: "Признак уценки"
+      - name: vat_rate
+        description: "Ставка НДС"
+      - name: is_active
+        description: "Признак активности"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+        data_tests:
+          - not_null
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_products_current
+    description: "Текущее состояние товаров"
+    columns:
+      - name: product_id
+        description: "Идентификатор товара"
+        data_tests:
+          - not_null
+          - unique
+      - name: source_product_id
+        description: "Идентификатор исходного товара"
+      - name: category_id
+        description: "Идентификатор категории"
+        data_tests:
+          - not_null
+      - name: product_code
+        description: "Код товара"
+        data_tests:
+          - not_null
+          - unique
+      - name: internal_barcode
+        description: "Внутренний штрихкод"
+        data_tests:
+          - not_null
+          - unique
+      - name: title
+        description: "Название товара"
+        data_tests:
+          - not_null
+      - name: brand_name
+        description: "Бренд"
+      - name: units_per_package
+        description: "Количество единиц в упаковке"
+        data_tests:
+          - not_null
+      - name: is_markdown
+        description: "Признак уценки"
+        data_tests:
+          - not_null
+      - name: vat_rate
+        description: "Ставка НДС"
+        data_tests:
+          - not_null
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_categories_events
+    description: "CDC-события категорий"
+    columns:
+      - name: category_id
+        description: "Идентификатор категории"
+        data_tests:
+          - not_null
+      - name: parent_category_id
+        description: "Идентификатор родительской категории"
+      - name: category_name
+        description: "Название категории"
+      - name: sort_order
+        description: "Порядок сортировки"
+      - name: is_active
+        description: "Признак активности"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+        data_tests:
+          - not_null
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_categories_current
+    description: "Текущее состояние категорий"
+    columns:
+      - name: category_id
+        description: "Идентификатор категории"
+        data_tests:
+          - not_null
+          - unique
+      - name: parent_category_id
+        description: "Идентификатор родительской категории"
+      - name: category_name
+        description: "Название категории"
+        data_tests:
+          - not_null
+      - name: sort_order
+        description: "Порядок сортировки"
+        data_tests:
+          - not_null
+          - unique
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_payment_types_events
+    description: "CDC-события типов оплаты"
+    columns:
+      - name: payment_type_id
+        description: "Идентификатор типа оплаты"
+        data_tests:
+          - not_null
+      - name: payment_type_name
+        description: "Название типа оплаты"
+      - name: description
+        description: "Описание"
+      - name: is_active
+        description: "Признак активности"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+        data_tests:
+          - not_null
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_payment_types_current
+    description: "Текущее состояние типов оплаты"
+    columns:
+      - name: payment_type_id
+        description: "Идентификатор типа оплаты"
+        data_tests:
+          - not_null
+          - unique
+      - name: payment_type_name
+        description: "Название типа оплаты"
+        data_tests:
+          - not_null
+          - unique
+      - name: description
+        description: "Описание"
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_delivery_types_events
+    description: "CDC-события типов доставки"
+    columns:
+      - name: delivery_type_id
+        description: "Идентификатор типа доставки"
+        data_tests:
+          - not_null
+      - name: delivery_type_name
+        description: "Название типа доставки"
+      - name: description
+        description: "Описание"
+      - name: is_active
+        description: "Признак активности"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+        data_tests:
+          - not_null
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_delivery_types_current
+    description: "Текущее состояние типов доставки"
+    columns:
+      - name: delivery_type_id
+        description: "Идентификатор типа доставки"
+        data_tests:
+          - not_null
+          - unique
+      - name: delivery_type_name
+        description: "Название типа доставки"
+        data_tests:
+          - not_null
+          - unique
+      - name: description
+        description: "Описание"
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
