@@ -2,6 +2,7 @@ SELECT
     order_id,
     order_number,
     customer_id,
+    city_id,
     payment_type_id,
     delivery_type_id,
     status,
@@ -24,6 +25,7 @@ AND (
     order_id IS NULL
     OR order_number IS NULL
     OR customer_id IS NULL
+    OR city_id IS NULL
     OR payment_type_id IS NULL
     OR delivery_type_id IS NULL
     OR status IS NULL

@@ -26,6 +26,8 @@ CREATE TABLE general.tb_cities
     city_name    text        NOT NULL,
     region_name  text        NOT NULL,
     timezone     text        NOT NULL,
+    latitude     numeric(9, 6) NOT NULL,
+    longitude    numeric(9, 6) NOT NULL,
     is_active    boolean     NOT NULL DEFAULT true,
     created_at   timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at   timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -46,7 +48,13 @@ CREATE TABLE general.tb_cities
         CHECK (btrim(region_name) <> ''),
 
     CONSTRAINT check_tb_cities_timezone_not_empty
-        CHECK (btrim(timezone) <> '')
+        CHECK (btrim(timezone) <> ''),
+
+    CONSTRAINT check_tb_cities_latitude
+        CHECK (latitude BETWEEN -90 AND 90),
+
+    CONSTRAINT check_tb_cities_longitude
+        CHECK (longitude BETWEEN -180 AND 180)
 );
 
 CREATE TABLE customer.tb_customers
@@ -419,6 +427,7 @@ CREATE TABLE sales.tb_orders
     order_id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     order_number           text        NOT NULL,
     customer_id            bigint      NOT NULL,
+    city_id                bigint      NOT NULL,
     payment_type_id        smallint    NOT NULL,
     delivery_type_id       smallint    NOT NULL,
     status                  text        NOT NULL,
@@ -432,6 +441,11 @@ CREATE TABLE sales.tb_orders
     CONSTRAINT foreign_key_tb_orders_customer
         FOREIGN KEY (customer_id)
         REFERENCES customer.tb_customers (customer_id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT foreign_key_tb_orders_city
+        FOREIGN KEY (city_id)
+        REFERENCES general.tb_cities (city_id)
         ON DELETE RESTRICT,
 
     CONSTRAINT foreign_key_tb_orders_payment_type
@@ -632,6 +646,9 @@ CREATE INDEX index_tb_orders_status_created
 CREATE INDEX index_tb_orders_reservation_expiration
     ON sales.tb_orders (reservation_expires_at, order_id)
     WHERE reservation_expires_at IS NOT NULL;
+
+CREATE INDEX index_tb_orders_city_created
+    ON sales.tb_orders (city_id, created_at DESC, order_id);
 
 CREATE INDEX index_tb_orders_payment_type
     ON sales.tb_orders (payment_type_id, created_at DESC);

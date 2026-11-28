@@ -182,3 +182,26 @@ LOCATION (
 FORMAT 'CUSTOM' (
     FORMATTER='pxfwritable_import'
 );
+
+
+DROP EXTERNAL TABLE IF EXISTS raw_ext.tb_cities;
+
+CREATE EXTERNAL TABLE raw_ext.tb_cities
+(
+    topic               text,
+    "partition"         bigint,
+    "offset"            bigint,
+    kafka_timestamp_ms  bigint,
+    ingested_at         timestamp,
+    source_schema       text,
+    source_table        text,
+    operation           text,
+    key_json            text,
+    value_json          text
+)
+LOCATION (
+    'pxf://emarket-raw/cdc/general/tb_cities?PROFILE=s3:parquet&SERVER=minio'
+)
+FORMAT 'CUSTOM' (
+    FORMATTER='pxfwritable_import'
+);

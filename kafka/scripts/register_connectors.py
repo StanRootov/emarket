@@ -18,14 +18,35 @@ def wait_for_connector_running(
     started_at = time.monotonic()
 
     while True:
-        with urlopen(
-            f"{connect_url}/connectors/{connector_name}/status",
-            timeout=5
-        ) as response:
-            status = json.loads(response.read().decode("utf-8"))
+        if time.monotonic() - started_at >= wait_timeout:
+            raise RuntimeError(
+                f"Коннектор {connector_name} не смог стартовать "
+                f"за {wait_timeout} сек."
+            )
+
+        try:
+            with urlopen(
+                f"{connect_url}/connectors/{connector_name}/status",
+                timeout=5
+            ) as response:
+                status = json.loads(
+                    response.read().decode("utf-8")
+                )
+
+        except HTTPError as error:
+            if error.code == 404:
+                print(
+                    f"Ждем {connector_name}: статус еще недоступен"
+                )
+                time.sleep(2)
+                continue
+
+            raise
 
         connector_state = status["connector"]["state"]
-        task_states = [task["state"] for task in status["tasks"]]
+        task_states = [
+            task["state"] for task in status["tasks"]
+        ]
 
         if (
             connector_state == "RUNNING"
@@ -43,21 +64,11 @@ def wait_for_connector_running(
                 f"Коннектор {connector_name} завершился с ошибкой"
             )
 
-        if time.monotonic() - started_at >= wait_timeout:
-            raise RuntimeError(
-                f"Коннектор {connector_name} не смог стартовать "
-                f"за {wait_timeout} сек."
-            )
-
         print(
             f"Ждем {connector_name}: "
             f"connector={connector_state}, tasks={task_states}"
         )
         time.sleep(2)
-
-
-
-
 
 def update_connector(
     connect_url: str,

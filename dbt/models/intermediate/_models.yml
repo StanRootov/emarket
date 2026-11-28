@@ -12,6 +12,8 @@ models:
         description: "Номер заказа"
       - name: customer_id
         description: "Идентификатор клиента"
+      - name: city_id
+        description: "Город исполнения заказа"
       - name: payment_type_id
         description: "Идентификатор типа оплаты"
       - name: delivery_type_id
@@ -74,6 +76,10 @@ models:
           - unique
       - name: customer_id
         description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+      - name: city_id
+        description: "Город исполнения заказа"
         data_tests:
           - not_null
       - name: payment_type_id

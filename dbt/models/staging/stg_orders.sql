@@ -38,6 +38,7 @@ SELECT
     COALESCE((row_data ->> 'order_id')::bigint, (key_json ->> 'order_id')::bigint)  AS order_id,
     row_data ->> 'order_number' AS order_number,
     (row_data ->> 'customer_id')::bigint AS customer_id,
+    (row_data ->> 'city_id')::bigint AS city_id,
     (row_data ->> 'payment_type_id')::smallint AS payment_type_id,
     (row_data ->> 'delivery_type_id')::smallint AS delivery_type_id,
     row_data ->> 'status' AS status,

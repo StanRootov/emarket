@@ -9,15 +9,19 @@ WITH generated_orders AS
             || '-'
             || generated_number AS order_number,
         customer.customer_id,
+        customer.city_id,
         payment.payment_type_id,
         delivery.delivery_type_id
     FROM generate_series(1, 10) AS generated(generated_number)
 
     CROSS JOIN LATERAL
     (
-        SELECT customer_id
-        FROM customer.tb_customers
+        SELECT c.customer_id, a.city_id
+        FROM customer.tb_customers AS c
+        JOIN customer.tb_customer_addresses AS a
+            ON a.customer_id = c.customer_id AND a.is_default
         WHERE generated.generated_number IS NOT NULL
+          AND NOT c.is_blocked
         ORDER BY random()
         LIMIT 1
     ) AS customer
@@ -47,6 +51,7 @@ SELECT format(
 CALL sales.create_order(
     %L::text,
     %s::bigint,
+    %s::bigint,
     %s::smallint,
     %s::smallint,
     clock_timestamp() + interval '30 minutes'
@@ -54,6 +59,7 @@ CALL sales.create_order(
     $call$,
     order_number,
     customer_id,
+    city_id,
     payment_type_id,
     delivery_type_id
 )

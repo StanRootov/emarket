@@ -1,0 +1,132 @@
+version: 2
+
+models:
+  - name: int_cities_events
+    description: "CDC-события городов"
+    columns:
+      - name: city_id
+        description: "Идентификатор города"
+        data_tests:
+          - not_null
+      - name: city_code
+        description: "Код города"
+      - name: city_name
+        description: "Название города"
+      - name: region_name
+        description: "Регион"
+      - name: timezone
+        description: "Часовой пояс"
+      - name: latitude
+        description: "Широта WGS84"
+      - name: longitude
+        description: "Долгота WGS84"
+      - name: is_active
+        description: "Признак активности"
+      - name: created_at
+        description: "Дата и время создания"
+      - name: updated_at
+        description: "Дата и время обновления"
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+        data_tests:
+          - not_null
+      - name: topic
+        description: "Топик Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_partition
+        description: "Партиция Kafka"
+        data_tests:
+          - not_null
+      - name: kafka_offset
+        description: "Смещение Kafka"
+        data_tests:
+          - not_null
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u', 'd']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+        data_tests:
+          - not_null
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"
+
+  - name: int_cities_current
+    description: "Текущее состояние городов"
+    columns:
+      - name: city_id
+        description: "Идентификатор города"
+        data_tests:
+          - not_null
+          - unique
+      - name: city_code
+        description: "Код города"
+        data_tests:
+          - not_null
+          - unique
+      - name: city_name
+        description: "Название города"
+        data_tests:
+          - not_null
+      - name: region_name
+        description: "Регион"
+        data_tests:
+          - not_null
+      - name: timezone
+        description: "Часовой пояс"
+        data_tests:
+          - not_null
+      - name: latitude
+        description: "Широта WGS84"
+        data_tests:
+          - not_null
+      - name: longitude
+        description: "Долгота WGS84"
+        data_tests:
+          - not_null
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+      - name: ingested_at
+        description: "Время обработки Raw Writer (UTC)"
+      - name: topic
+        description: "Топик Kafka"
+      - name: kafka_partition
+        description: "Партиция Kafka"
+      - name: kafka_offset
+        description: "Смещение Kafka"
+      - name: cdc_operation
+        description: "Операция CDC"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['r', 'c', 'u']
+      - name: kafka_timestamp_ms
+        description: "Временная метка Kafka (мс)"
+      - name: source_lsn
+        description: "Позиция в PostgreSQL WAL"
+      - name: source_ts_ms
+        description: "Время изменения в источнике (мс)"
+      - name: debezium_ts_ms
+        description: "Время обработки Debezium (мс)"
+      - name: key_json
+        description: "Ключ CDC в JSON"

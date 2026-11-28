@@ -48,6 +48,7 @@ services:
       - ./postgres/init/03_create_outbox.sql:/docker-entrypoint-initdb.d/03_create_outbox.sql:ro
       - ./postgres/init/04_create_order_procedure.sql:/docker-entrypoint-initdb.d/04_create_order_procedure.sql:ro
       - ./postgres/init/05_change_order_status_procedure.sql:/docker-entrypoint-initdb.d/05_change_order_status_procedure.sql:ro
+      - ./postgres/init/06_create_debezium_signal.sql:/docker-entrypoint-initdb.d/06_create_debezium_signal.sql:ro
 
     healthcheck:
       test:
@@ -214,7 +215,8 @@ services:
         emarket_dwh.catalog.tb_products,
         emarket_dwh.catalog.tb_categories,
         emarket_dwh.sales.tb_payment_types,
-        emarket_dwh.sales.tb_delivery_types
+        emarket_dwh.sales.tb_delivery_types,
+        emarket_dwh.general.tb_cities
 
       MAX_BATCH_SIZE: ${MAX_BATCH_SIZE}
       MAX_BATCH_WAIT_TIME: ${MAX_BATCH_WAIT_TIME}

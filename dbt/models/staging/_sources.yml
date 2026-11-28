@@ -13,3 +13,4 @@ sources:
       - name: tb_categories
       - name: tb_payment_types
       - name: tb_delivery_types
+      - name: tb_cities

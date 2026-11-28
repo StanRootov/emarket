@@ -2,6 +2,7 @@ CREATE OR REPLACE PROCEDURE sales.create_order
 (
     p_order_number           text,
     p_customer_id            bigint,
+    p_city_id                bigint,
     p_payment_type_id        smallint,
     p_delivery_type_id       smallint,
     p_reservation_expires_at timestamptz DEFAULT NULL
@@ -17,6 +18,7 @@ BEGIN
     (
         order_number,
         customer_id,
+        city_id,
         payment_type_id,
         delivery_type_id,
         status,
@@ -26,6 +28,7 @@ BEGIN
     (
         p_order_number,
         p_customer_id,
+        p_city_id,
         p_payment_type_id,
         p_delivery_type_id,
         'waiting_for_payment',
@@ -68,6 +71,7 @@ BEGIN
             'order_id', v_order_id,
             'order_number', p_order_number,
             'customer_id', p_customer_id,
+            'city_id', p_city_id,
             'created_at', v_created_at
         ),
         v_created_at
