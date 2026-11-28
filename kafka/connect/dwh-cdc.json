@@ -17,7 +17,7 @@
     "publication.name": "emarket_dwh_publication",
     "publication.autocreate.mode": "filtered",
 
-    "table.include.list": "sales.tb_orders,sales.tb_order_items,sales.tb_order_status_history",
+    "table.include.list": "sales.tb_orders,sales.tb_order_items,sales.tb_order_status_history,customer.tb_customers,catalog.tb_products,catalog.tb_categories,sales.tb_payment_types,sales.tb_delivery_types,cdc_control.debezium_signal",
 
     "snapshot.mode": "initial",
 
@@ -26,6 +26,11 @@
     "key.converter": "org.apache.kafka.connect.json.JsonConverter",
     "key.converter.schemas.enable": "false",
     "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "value.converter.schemas.enable": "false"
+    "value.converter.schemas.enable": "false",
+
+    "signal.data.collection": "cdc_control.debezium_signal",
+    "incremental.snapshot.chunk.size": "1000",
+
+    "column.exclude.list": "customer.tb_customers.last_name,customer.tb_customers.first_name,customer.tb_customers.middle_name,customer.tb_customers.birth_date,customer.tb_customers.email,customer.tb_customers.phone"
   }
 }

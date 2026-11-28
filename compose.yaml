@@ -23,6 +23,8 @@ services:
       - greenplum_data:/data
       - ./greenplum/init:/docker-entrypoint-initdb.d:ro
       - ./greenplum/pxf/servers/minio:/opt/emarket/pxf/minio:ro
+
+    restart: unless-stopped
   postgres:
     image: postgres:16-alpine
     container_name: emarket-postgres
@@ -207,7 +209,12 @@ services:
       KAFKA_TOPICS: >-
         emarket_dwh.sales.tb_orders,
         emarket_dwh.sales.tb_order_items,
-        emarket_dwh.sales.tb_order_status_history
+        emarket_dwh.sales.tb_order_status_history,
+        emarket_dwh.customer.tb_customers,
+        emarket_dwh.catalog.tb_products,
+        emarket_dwh.catalog.tb_categories,
+        emarket_dwh.sales.tb_payment_types,
+        emarket_dwh.sales.tb_delivery_types
 
       MAX_BATCH_SIZE: ${MAX_BATCH_SIZE}
       MAX_BATCH_WAIT_TIME: ${MAX_BATCH_WAIT_TIME}
