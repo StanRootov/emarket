@@ -8,3 +8,8 @@ sources:
       - name: tb_orders
       - name: tb_order_items
       - name: tb_order_status_history
+      - name: tb_customers
+      - name: tb_products
+      - name: tb_categories
+      - name: tb_payment_types
+      - name: tb_delivery_types
