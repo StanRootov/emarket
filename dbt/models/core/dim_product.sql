@@ -11,7 +11,6 @@ WITH RECURSIVE category_tree (
         category_name AS root_category_name
     FROM {{ ref('int_categories_current') }}
     WHERE parent_category_id IS NULL
-      AND is_active
     UNION ALL
     SELECT
         child.category_id,
@@ -19,9 +18,8 @@ WITH RECURSIVE category_tree (
         parent.root_category_id,
         parent.root_category_name
     FROM category_tree parent
-    JOIN {{ ref('int_categories_current') }} child
+    INNER JOIN {{ ref('int_categories_current') }} child
         ON parent.category_id = child.parent_category_id
-    WHERE child.is_active
 )
 SELECT
     p.product_id,
