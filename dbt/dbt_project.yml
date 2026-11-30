@@ -16,5 +16,9 @@ models:
       +schema: intermediate
       +materialized: table
 
+    core:
+      +schema: core
+      +materialized: table
+
 test-paths:
   - tests

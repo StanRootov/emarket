@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Календарное измерение"
+    columns:
+      - name: date_key
+        description: "Ключ даты в формате YYYYMMDD"
+        data_tests:
+          - not_null
+          - unique
+
+      - name: full_date
+        description: "Календарная дата"
+        data_tests:
+          - not_null
+          - unique
