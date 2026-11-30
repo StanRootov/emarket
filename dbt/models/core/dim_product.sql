@@ -39,5 +39,5 @@ SELECT
     p.created_at,
     p.updated_at
 FROM {{ ref('int_products_current') }} AS p
-JOIN category_tree AS c
+LEFT JOIN category_tree AS c
     ON p.category_id = c.category_id

@@ -9,9 +9,233 @@ models:
         data_tests:
           - not_null
           - unique
-
       - name: full_date
         description: "Календарная дата"
         data_tests:
           - not_null
           - unique
+
+  - name: dim_customer
+    description: "Текущее состояние клиента (SCD Type 1)"
+    columns:
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+          - unique
+      - name: gender
+        description: "Пол"
+        data_tests:
+          - accepted_values:
+              values: ['male', 'female']
+      - name: is_blocked
+        description: "Признак блокировки"
+        data_tests:
+          - not_null
+      - name: is_email_verified
+        description: "Признак подтверждения email"
+        data_tests:
+          - not_null
+      - name: is_phone_verified
+        description: "Признак подтверждения телефона"
+        data_tests:
+          - not_null
+      - name: registered_at
+        description: "Дата и время регистрации"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+
+  - name: dim_product
+    description: "Товар с непосредственной и корневой категориями (SCD Type 1)"
+    columns:
+      - name: product_id
+        description: "Идентификатор товара"
+        data_tests:
+          - not_null
+          - unique
+      - name: source_product_id
+        description: "Идентификатор исходного товара"
+      - name: product_code
+        description: "Код товара"
+        data_tests:
+          - not_null
+          - unique
+      - name: internal_barcode
+        description: "Внутренний штрихкод"
+        data_tests:
+          - not_null
+          - unique
+      - name: title
+        description: "Название товара"
+        data_tests:
+          - not_null
+      - name: brand_name
+        description: "Бренд"
+      - name: category_id
+        description: "Идентификатор непосредственной категории"
+        data_tests:
+          - not_null
+      - name: category_name
+        description: "Название непосредственной категории"
+        data_tests:
+          - not_null
+      - name: root_category_id
+        description: "Идентификатор корневой категории"
+        data_tests:
+          - not_null
+      - name: root_category_name
+        description: "Название корневой категории"
+        data_tests:
+          - not_null
+      - name: units_per_package
+        description: "Количество единиц в упаковке"
+        data_tests:
+          - not_null
+      - name: is_markdown
+        description: "Признак уценки"
+        data_tests:
+          - not_null
+      - name: vat_rate
+        description: "Ставка НДС"
+        data_tests:
+          - not_null
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+
+  - name: dim_city
+    description: "Город исполнения заказа (SCD Type 1)"
+    columns:
+      - name: city_id
+        description: "Идентификатор города"
+        data_tests:
+          - not_null
+          - unique
+      - name: city_code
+        description: "Код города"
+        data_tests:
+          - not_null
+          - unique
+      - name: city_name
+        description: "Название города"
+        data_tests:
+          - not_null
+      - name: region_name
+        description: "Регион"
+        data_tests:
+          - not_null
+      - name: timezone
+        description: "Часовой пояс"
+        data_tests:
+          - not_null
+      - name: latitude
+        description: "Широта WGS84"
+        data_tests:
+          - not_null
+      - name: longitude
+        description: "Долгота WGS84"
+        data_tests:
+          - not_null
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+
+  - name: dim_payment_type
+    description: "Способ оплаты (SCD Type 1)"
+    columns:
+      - name: payment_type_id
+        description: "Идентификатор способа оплаты"
+        data_tests:
+          - not_null
+          - unique
+      - name: payment_type_name
+        description: "Название способа оплаты"
+        data_tests:
+          - not_null
+          - unique
+      - name: description
+        description: "Описание"
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+
+  - name: dim_delivery_type
+    description: "Способ доставки (SCD Type 1)"
+    columns:
+      - name: delivery_type_id
+        description: "Идентификатор способа доставки"
+        data_tests:
+          - not_null
+          - unique
+      - name: delivery_type_name
+        description: "Название способа доставки"
+        data_tests:
+          - not_null
+          - unique
+      - name: description
+        description: "Описание"
+      - name: is_active
+        description: "Признак активности"
+        data_tests:
+          - not_null
+      - name: created_at
+        description: "Дата и время создания"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Дата и время обновления"
+        data_tests:
+          - not_null
+
+  - name: dim_order_status
+    description: "Справочник статусов заказа"
+    columns:
+      - name: status_key
+        description: "Стабильный ключ статуса"
+        data_tests:
+          - not_null
+          - unique
+      - name: status_code
+        description: "Код статуса в источнике"
+        data_tests:
+          - not_null
+          - unique
+      - name: status_name
+        description: "Название статуса"
+        data_tests:
+          - not_null
+      - name: is_final
+        description: "Признак конечного статуса"
+        data_tests:
+          - not_null
