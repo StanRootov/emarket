@@ -1,52 +1,165 @@
 # emarket
 
-Учебный проект data platform для интернет-магазина. Операционная модель живёт в PostgreSQL, аналитический контур строится отдельно.
+Учебный проект платформы данных интернет-магазина. Операционная база PostgreSQL и аналитический контур Greenplum развёрнуты локально через Docker Compose.
 
-![Architecture](docs/diagrams/architecture.svg)
-
-## Сейчас в репозитории
-
-- PostgreSQL 16 с доменными схемами `general`, `customer`, `catalog`, `stock`, `sales`;
-- воспроизводимый генератор тестовых данных;
-- согласованная OLTP ERD;
-- логическая DWH-модель;
-- mapping источников в DWH;
-- решения по Raw/Landing и физическому дизайну DWH;
-- локальный запуск PostgreSQL через Docker Compose.
-- Transactional Outbox для бизнес-событий заказов;
-
-Transactional Outbox для заказов уже добавлен. Kafka/CDC, MinIO, Airflow и Spark будут подключаться на следующих этапах проекта.
-
-## Запуск PostgreSQL
-
-```bash
-docker compose up -d
-docker compose ps
-```
-
-Подключение с хоста:
-
-```bash
-psql \
-  --host localhost \
-  --port 5435 \
-  --username app \
-  --dbname emarket
-```
-
-Полное пересоздание локальной базы:
-
-```bash
-docker compose down -v
-docker compose up -d
-```
-
-`down -v` удаляет локальные данные PostgreSQL.
-
-## Структура
+## Архитектура
 
 ```text
-docs/                 архитектура и модели данных
-postgres/init/        создание схемы и тестовых данных
-compose.yaml          локальный PostgreSQL
+PostgreSQL -> Debezium -> Kafka -> Raw Writer -> MinIO (Parquet)
+                                                    |
+                                             Greenplum / PXF
+                                                    |
+                                      dbt: staging -> intermediate
+                                                    |
+                                              core -> marts -> BI
 ```
+
+Transactional Outbox публикует бизнес-события заказов в отдельный Kafka-топик. DWH получает изменения исходных таблиц через отдельный CDC-коннектор.
+
+Реализован контур от OLTP до Intermediate. Core, витрины, Superset и Airflow входят в оставшуюся часть MVP.
+
+## Стек
+
+| Компонент | Назначение |
+| --- | --- |
+| PostgreSQL 16 | OLTP, logical replication, Transactional Outbox |
+| Kafka 4.3.1 | Транспорт CDC и бизнес-событий |
+| Debezium 3.6.3 | Initial snapshot и CDC из PostgreSQL |
+| Python 3.13, PyArrow, boto3 | Raw Writer: пакетная запись Parquet в MinIO |
+| MinIO | Raw Storage |
+| Greenplum 6.27.1, PXF | SQL DWH, чтение Parquet |
+| dbt | SQL-модели, зависимости, тесты данных |
+| Apache Superset | BI (в плане MVP) |
+| Apache Airflow | Оркестрация dbt (в плане MVP) |
+
+## Данные
+
+Генератор v2 создаёт воспроизводимый синтетический датасет за два года: с 28.11.2024 до 28.11.2026 (конечная дата не включается). Seed по умолчанию: `20261128`, scale: `1`.
+
+| Источник | Строк при scale=1 |
+| --- | ---: |
+| Заказы | 100 000 |
+| Строки заказов | 252 935 |
+| История статусов | 455 253 |
+| Клиенты | 20 000 |
+| Товары | 5 000 |
+| Категории | 20 |
+| Города | 30 |
+| Способы оплаты | 3 |
+| Способы доставки | 2 |
+| Всего | 833 243 |
+
+В генерации учитываются сезонность спроса, различия между городами, частота покупок, популярность товаров, состав корзин и длительность исполнения заказов. Валидация OLTP проверяет хронологию, связи, статусы и географию. Данные не отражают статистику реального магазина.
+
+## Обновление DWH
+
+| Слой | Материализация |
+| --- | --- |
+| Raw | External Table (PXF / Parquet) |
+| Staging | View |
+| Intermediate Events | Table |
+| Intermediate Current | Table |
+| Core Dimensions | Table (план) |
+| Core Facts | Table (план) |
+| Data Marts | Table / View (план) |
+
+Raw Writer получает новые CDC-события и подтверждает Kafka offsets после успешной записи и проверки объектов. dbt пересчитывает модели целиком при каждом build. Инкрементальная материализация dbt отложена до этапа после MVP.
+
+Последний проверенный build на v2: 27 моделей (9 views, 18 tables), 202 data tests, 11,83 с. `PASS=229 WARN=0 ERROR=0 SKIP=0`. Сверка всех Current-таблиц с OLTP по ключам ещё не завершена.
+
+Подробнее: [физический дизайн DWH](docs/dwh/physical-design.md).
+
+## Локальный запуск
+
+Нужны Docker и Docker Compose. Из корня проекта:
+
+```bash
+cp -n docs/.env.example .env
+```
+
+Заполнить параметры подключения и пароли в `.env`. Для датасета v2 при массовой загрузке использовались `MAX_BATCH_SIZE=10000` и `MAX_BATCH_WAIT_TIME=5`.
+
+```bash
+docker compose config --quiet
+docker compose up -d postgres
+docker compose logs -f postgres
+```
+
+Дождаться завершения bootstrap PostgreSQL. Выход из просмотра логов: Ctrl+C.
+
+Проверка сгенерированных данных:
+
+```bash
+docker compose exec -T postgres \
+  sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < postgres/queries/validate_synthetic_data.sql
+```
+
+Запуск CDC и Raw Writer:
+
+```bash
+docker compose up -d raw-writer
+docker compose logs --tail=50 connect-init
+docker compose logs --tail=30 raw-writer
+```
+
+Проверка consumer lag:
+
+```bash
+docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh \
+  --bootstrap-server localhost:29092 \
+  --group emarket-raw-writer-v1 --describe
+```
+
+При первом запуске дождаться завершения Initial Snapshot и обработки всех сообщений. Затем поднять DWH:
+
+```bash
+docker compose up -d greenplum
+docker compose logs --tail=80 greenplum
+```
+
+При чистом развёртывании был обнаружен сбой запуска `02_configure_pxf.sh`. Если external tables не создались, использовать [инструкцию восстановления](docs/architecture.md#bootstrap-greenplum). Перед build проверить доступность Greenplum и чтение Raw через PXF.
+
+```bash
+docker compose run --rm dbt dbt build
+```
+
+### Подключения с хоста
+
+| Сервис | Адрес |
+| --- | --- |
+| PostgreSQL | `localhost:5435` (база и пользователь из `.env`) |
+| Greenplum | `localhost:5436`, `emarket_dwh`, `gpadmin` |
+| Kafka | `localhost:9092` |
+| Kafka Connect REST | `http://localhost:8083` |
+| MinIO S3 API | `http://localhost:9000` |
+| MinIO Console | `http://localhost:9001` |
+
+Конфигурация предназначена для локального стенда. Порты опубликованы без ограничения на loopback в Compose; не открывать стенд в недоверенную сеть.
+
+### Остановка
+
+```bash
+docker compose stop
+```
+
+`docker compose down` удаляет контейнеры и сеть, но сохраняет named volumes. `docker compose down -v` удаляет также данные PostgreSQL, Kafka (включая offsets и конфигурацию Connect), MinIO и Greenplum. Использовать только для намеренного полного сброса стенда.
+
+## Структура репозитория
+
+```text
+postgres/      OLTP, генератор, процедуры и диагностические запросы
+kafka/         конфигурация Debezium и регистрация коннекторов
+raw_writer/    Kafka consumer и запись Parquet
+greenplum/    bootstrap DWH, PXF и external tables
+dbt/          SQL-модели, макросы и data tests
+docs/         архитектура, модели данных и спецификация генератора
+compose.yaml  локальный стенд
+```
+
+## Документация
+
+- [Архитектура](docs/architecture.md)
+- [Логическая модель DWH](docs/dwh/logical-model.md)
+- [Физический дизайн DWH](docs/dwh/physical-design.md)
+- [Спецификация синтетических данных](docs/data/synthetic-data-design.md)

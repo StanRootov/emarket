@@ -1,14 +1,66 @@
 # Физический дизайн DWH
 
-Greenplum рассматривается как основной кандидат SQL DWH. Решения ниже остаются baseline до проверки на полном проектном workload.
+SQL DWH реализован на Greenplum 6.27.1. Локальный кластер используется для разработки и проверки моделей; его результаты не являются оценкой production workload.
 
-| Объект | Storage | Distribution | Partitioning |
+## Материализация
+
+| Слой | Материализация | Статус |
+| --- | --- | --- |
+| Raw | PXF external table | Реализовано |
+| Staging | View | Реализовано |
+| Intermediate Events | Table | Реализовано |
+| Intermediate Current | Table | Реализовано |
+| Core Dimensions | Table | План MVP |
+| Core Facts | Table | План MVP |
+| Data Marts | Table / View | План MVP |
+
+Staging выполняет разбор и типизацию CDC payload. Материализация Intermediate исключает повторное чтение Raw и вычисление оконных функций при каждом аналитическом SELECT к этим таблицам. Events сохраняет уникальные Kafka-события, Current восстанавливает последнее состояние сущностей.
+
+## Стратегия обновления
+
+Для MVP используется полный пересчёт таблиц при обычном `dbt build`. Отдельный флаг `--full-refresh` для текущих моделей с materialization `table` не требуется.
+
+Состояние загрузки для dbt не хранится отдельно: модели читают доступные данные Raw и пересчитываются по своим зависимостям. Повторно доставленные события дедуплицируются в Events; удалённые сущности исключаются в Current.
+
+Такой подход не меняет инкрементальную доставку CDC из PostgreSQL в MinIO.
+
+### Замеры
+
+| Метрика | v1 | v2 |
+| --- | ---: | ---: |
+| CDC-источники | 8 | 9 |
+| Staging views | 8 | 9 |
+| Intermediate tables | 16 | 18 |
+| Data tests | 175 | 202 |
+| Current State, строк | 25 152 | 833 243 (baseline) |
+| dbt build | 4,37 с | 11,83 с |
+| PASS | 199 | 229 |
+| Errors / Warnings / Skipped | 0 / 0 / 0 | 0 / 0 / 0 |
+
+Для v2 количество строк приведено по baseline OLTP и Initial Snapshot; окончательная сверка Current по ключам ещё не выполнена. Замеры получены в локальном Docker Compose. Состав моделей, тестов и CDC-история различались, поэтому сравнение не является контролируемым benchmark.
+
+Текущее время сборки позволяет отложить incremental materialization. После реализации Core и Marts замер будет повторён на полном DAG.
+
+### Ограничения
+
+Полный пересчёт читает накопленную CDC-историю, поэтому стоимость обновления зависит от её объёма, а не только от текущего числа бизнес-сущностей. При непрерывной записи в Raw разные dbt-модели могут прочитать разные срезы данных. Атомарная публикация всего DWH в текущей реализации отсутствует.
+
+При сверке источника необходимо остановить изменения OLTP, дождаться доставки событий и завершить запись батчей до запуска build. Для восстановления DWH из Raw требуется сохранить полную историю, необходимую для реконструкции состояния.
+
+Airflow будет оркестрировать build в MVP. Переход на incremental materialization рассматривается после оценки freshness, длительности сборки, I/O и роста CDC-истории. Отдельно потребуется определить watermark, обработку поздних событий, повторной доставки и DELETE.
+
+## Storage, distribution, partitioning
+
+Предварительный физический дизайн до реализации Core:
+
+| Объект | Storage (кандидат) | Distribution (кандидат) | Partitioning (после замера) |
 | --- | --- | --- | --- |
-| `fct_order_item` | AOCO + ZSTD | `order_id` | month(`order_date`) |
-| `fct_order_status_event` | AORO + ZSTD | `order_id` | month(status date) |
-| `fct_stock_daily_snapshot` | AOCO baseline | по рабочему ключу после benchmark | month(`snapshot_date`) |
-| `dim_customer` | AOCO baseline | после benchmark | без partitioning |
+| `fct_order` | AOCO + ZSTD | `order_id` | По месяцу создания заказа |
+| `fct_order_item` | AOCO + ZSTD | `order_id` | По месяцу создания заказа |
+| `fct_order_status_event` | AORO + ZSTD | `order_id` | По месяцу события |
+| `dim_customer` | AOCO | `customer_id` | Без partitioning |
+| `fct_stock_daily_snapshot` | AOCO | После benchmark | По месяцу snapshot |
 
-Для чтения Parquet из S3/MinIO планируется проверить PXF.
+Это кандидаты для проверки, а не уже применённый DDL. В MVP сначала строим таблицы Core без усложнения partitioning. Distribution key выбираем с учётом grain, частых JOIN и skew. Тип хранения и сжатие проверяем отдельно с учётом возможностей Greenplum и dbt-адаптера.
 
-Distribution, partitioning и storage решают разные задачи. Физическая схема не переносится в логическую DWH-модель.
+Snapshots цен и остатков, bridge свойств товаров и расширенные агрегаты не входят в обязательный MVP.
