@@ -1,0 +1,275 @@
+version: 2
+
+models:
+  - name: fct_order
+    description: "Текущее состояние заказа и контрольные точки его жизненного цикла. Одна строка на заказ."
+    columns:
+      - name: order_id
+        description: "Идентификатор заказа"
+        data_tests:
+          - not_null
+          - unique
+      - name: order_number
+        description: "Номер заказа"
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: city_id
+        description: "Город исполнения заказа"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_city')
+              field: city_id
+      - name: payment_type_id
+        description: "Способ оплаты"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payment_type')
+              field: payment_type_id
+      - name: delivery_type_id
+        description: "Способ доставки"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_delivery_type')
+              field: delivery_type_id
+      - name: current_status_key
+        description: "Текущий статус заказа"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_order_status')
+              field: status_key
+      - name: order_date_key
+        description: "Дата создания заказа по московскому времени"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: paid_date_key
+        description: "Дата первой оплаты по московскому времени"
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: completed_date_key
+        description: "Дата первого завершения по московскому времени"
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: cancelled_date_key
+        description: "Дата первой отмены по московскому времени"
+        data_tests:
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: created_at
+        description: "Время создания заказа"
+        data_tests:
+          - not_null
+      - name: updated_at
+        description: "Время последнего изменения заказа"
+        data_tests:
+          - not_null
+      - name: paid_at
+        description: "Время первого достижения статуса paid"
+      - name: processing_at
+        description: "Время первого достижения статуса processing"
+      - name: completed_at
+        description: "Время первого достижения статуса completed"
+      - name: cancelled_at
+        description: "Время первого достижения статуса cancelled"
+      - name: order_count
+        description: "Количество заказов (1 на строку)"
+        data_tests:
+          - not_null
+      - name: line_count
+        description: "Количество товарных позиций"
+        data_tests:
+          - not_null
+      - name: item_quantity
+        description: "Суммарное количество товара"
+        data_tests:
+          - not_null
+      - name: order_amount
+        description: "Стоимость заказа независимо от статуса"
+        data_tests:
+          - not_null
+      - name: payment_duration_sec
+        description: "Время от создания до первой оплаты, секунды"
+      - name: completion_duration_sec
+        description: "Время от создания до первого завершения, секунды"
+      - name: cancellation_duration_sec
+        description: "Время от создания до первой отмены, секунды"
+
+  - name: fct_order_item
+    description: "Товарная позиция заказа с текущими атрибутами заголовка. Ключ (order_id, line_number)."
+    columns:
+      - name: order_id
+        description: "Идентификатор заказа"
+        data_tests:
+          - not_null
+      - name: line_number
+        description: "Номер позиции"
+        data_tests:
+          - not_null
+      - name: order_number
+        description: "Номер заказа"
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Идентификатор товара"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_id
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: city_id
+        description: "Город исполнения заказа"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_city')
+              field: city_id
+      - name: payment_type_id
+        description: "Способ оплаты"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payment_type')
+              field: payment_type_id
+      - name: delivery_type_id
+        description: "Способ доставки"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_delivery_type')
+              field: delivery_type_id
+      - name: current_status_key
+        description: "Текущий статус заказа"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_order_status')
+              field: status_key
+      - name: order_date_key
+        description: "Дата создания заказа по московскому времени"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: quantity
+        description: "Количество товара в позиции"
+        data_tests:
+          - not_null
+      - name: unit_price
+        description: "Цена единицы в заказе"
+        data_tests:
+          - not_null
+      - name: vat_rate
+        description: "Ставка НДС в позиции заказа"
+        data_tests:
+          - not_null
+      - name: line_amount
+        description: "Стоимость позиции (quantity * unit_price)"
+        data_tests:
+          - not_null
+
+  - name: fct_order_status_event
+    description: "Запись истории статусов заказа, включая первоначальное присвоение статуса. Атрибуты заголовка отражают текущее состояние заказа."
+    columns:
+      - name: order_status_history_id
+        description: "Идентификатор записи истории"
+        data_tests:
+          - not_null
+          - unique
+      - name: order_id
+        description: "Идентификатор заказа"
+        data_tests:
+          - not_null
+      - name: order_number
+        description: "Номер заказа"
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_id
+      - name: city_id
+        description: "Город исполнения заказа"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_city')
+              field: city_id
+      - name: payment_type_id
+        description: "Способ оплаты"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payment_type')
+              field: payment_type_id
+      - name: delivery_type_id
+        description: "Способ доставки"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_delivery_type')
+              field: delivery_type_id
+      - name: order_date_key
+        description: "Дата создания заказа по московскому времени"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: status_date_key
+        description: "Дата события по московскому времени"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: previous_status_key
+        description: "Предыдущий статус; NULL при первом присвоении"
+        data_tests:
+          - relationships:
+              to: ref('dim_order_status')
+              field: status_key
+      - name: current_status_key
+        description: "Статус, присвоенный в момент события"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_order_status')
+              field: status_key
+      - name: status_changed_at
+        description: "Время события"
+        data_tests:
+          - not_null
+      - name: event_count
+        description: "Количество событий (1 на строку)"
+        data_tests:
+          - not_null
