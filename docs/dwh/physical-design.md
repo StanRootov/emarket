@@ -10,8 +10,8 @@ SQL DWH реализован на Greenplum 6.27.1. Локальный клас�
 | Staging | View | Реализовано |
 | Intermediate Events | Table | Реализовано |
 | Intermediate Current | Table | Реализовано |
-| Core Dimensions | Table | План MVP |
-| Core Facts | Table | План MVP |
+| Core Dimensions | Table | Реализовано |
+| Core Facts | Table | Реализовано |
 | Data Marts | Table / View | План MVP |
 
 Staging выполняет разбор и типизацию CDC payload. Материализация Intermediate исключает повторное чтение Raw и вычисление оконных функций при каждом аналитическом SELECT к этим таблицам. Events сохраняет уникальные Kafka-события, Current восстанавливает последнее состояние сущностей.
@@ -51,20 +51,96 @@ Airflow будет оркестрировать build в MVP. Переход н�
 
 ## Storage, distribution, partitioning
 
-Предварительный физический дизайн до реализации Core:
+## Storage, distribution, partitioning
 
-| Объект | Storage (кандидат) | Distribution (кандидат) | Partitioning (после замера) |
-| --- | --- | --- | --- |
-| `fct_order` | AOCO + ZSTD | `order_id` | По месяцу создания заказа |
-| `fct_order_item` | AOCO + ZSTD | `order_id` | По месяцу создания заказа |
-| `fct_order_status_event` | AORO + ZSTD | `order_id` | По месяцу события |
-| `dim_customer` | AOCO | `customer_id` | Без partitioning |
-| `fct_stock_daily_snapshot` | AOCO | После benchmark | По месяцу snapshot |
+Физические параметры моделей Core задаются в `dbt_project.yml` на уровне каталогов `models/core/dimensions` и `models/core/facts`.
 
-Это кандидаты для проверки, а не уже применённый DDL. В MVP сначала строим таблицы Core без усложнения partitioning. Distribution key выбираем с учётом grain, частых JOIN и skew. Тип хранения и сжатие проверяем отдельно с учётом возможностей Greenplum и dbt-адаптера.
+| Объект | Storage | Distribution | Compression | Partitioning |
+| --- | --- | --- | --- | --- |
+| Core Dimensions | HEAP | REPLICATED | — | Нет |
+| `fct_order` | AOCO | `order_id` | ZSTD 1 | Нет |
+| `fct_order_item` | AOCO | `order_id` | ZSTD 1 | Нет |
+| `fct_order_status_event` | AOCO | `order_id` | ZSTD 1 | Нет |
+
+### Distribution
+
+Факты распределены по `order_id` для локального соединения заказов, позиций и событий статусов.
+
+Распределение проверено на двух primary segments.
+
+| Таблица | Skew factor |
+| --- | ---: |
+| `fct_order` | 1.00248 |
+| `fct_order_item` | 1.00133 |
+| `fct_order_status_event` | 1.00033 |
+
+При сравнении HASH и RANDOMLY медианное время выполнения запроса сверки заказов и позиций составило 462,09 и 342,65 мс соответственно (по пять замеров).
+
+HASH устраняет Redistribute Motion для исследуемого JOIN, однако ускорение запроса не подтверждено. Выбор `order_id` основан на равномерном распределении и возможности colocated JOIN.
+
+Измерения реплицируются на все primary segments. Это позволяет выполнять соединения с фактами без Broadcast Motion.
+
+| Измерение | Исходное распределение, мс | REPLICATED, мс |
+| --- | ---: | ---: |
+| `dim_product` (HASH) | 240.015 | 245.688 |
+| `dim_city` (RANDOMLY) | 48.572 | 28.752 |
+
+В обоих планах с реплицированными измерениями Broadcast Motion отсутствует. Замеры выполнены однократно и не подтверждают стабильного выигрыша по времени выполнения.
+
+При росте объёма `dim_customer` и `dim_product` необходимо пересмотреть стоимость репликации.
+
+### Storage и compression
+
+Для фактов используется AOCO с компрессией ZSTD level 1. Измерения хранятся в HEAP.
+
+Сравнение выполнено на физических копиях `fct_order_item` с одинаковым распределением по `order_id` и количеством строк 252 935.
+
+| Storage | Размер, байт | Экономия относительно HEAP |
+| --- | ---: | ---: |
+| HEAP | 31457280 | — |
+| AORO | 26805816 | 14.79% |
+| AOCO | 21150120 | 32.77% |
+| AOCO + ZSTD 1 | 4748040 | 84.91% |
+| AOCO + ZSTD 5 | 4334744 | 86.22% |
+
+ZSTD level 5 уменьшил размер относительно level 1 ещё на 8,70%. Для MVP выбран level 1. Затраты CPU и время компрессии отдельно не измерялись.
+
+Размеры получены через `pg_relation_size` и не включают полный дисковый footprint вспомогательных структур.
+
+### Partitioning
+
+В MVP партиционирование не применяется.
+
+Данные охватывают 25 календарных месяцев (2024-11 — 2026-11).
+
+| Таблица | Строк | Среднее строк в месяц |
+| --- | ---: | ---: |
+| `fct_order` | 100000 | 4000 |
+| `fct_order_item` | 252935 | 10117 |
+| `fct_order_status_event` | 455253 | 18210 |
+
+При текущем объёме данных месячное партиционирование создаст 75 небольших партиций для трёх фактов.
+
+При масштабировании рассматривается RANGE partitioning по `order_date_key` для заказов и позиций, по `status_date_key` для событий статусов. Гранулярность определяется объёмом данных, характером запросов и retention policy.
+
+### Проверка конфигурации
+
+После изменения физического дизайна все 10 моделей Core пересозданы через dbt. Distribution, storage и compression проверены по системным каталогам Greenplum.
+
+| Метрика | Результат |
+| --- | ---: |
+| Core Dimensions | 7 |
+| Core Facts | 3 |
+| Размер измерений, КиБ | 5760 |
+| Размер фактов, КиБ | 17259 |
+| dbt run (Core) | 2.14 с |
+| dbt test (весь проект) | 7.34 с |
+| Data tests passed | 347/347 |
+| Errors / Warnings / Skipped | 0 / 0 / 0 |
+
+Замеры выполнены на локальном Docker Compose и не экстраполируются на production workload.
 
 Snapshots цен и остатков, bridge свойств товаров и расширенные агрегаты не входят в обязательный MVP.
-
 ## Историчность измерений
 
 В MVP используется SCD Type 1. Измерения отражают

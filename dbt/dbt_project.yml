@@ -20,5 +20,16 @@ models:
       +schema: core
       +materialized: table
 
+      dimensions:
+        +distributed_replicated: true
+        +appendoptimized: false
+
+      facts:
+        +distributed_by: order_id
+        +appendoptimized: true
+        +orientation: column
+        +compresstype: zstd
+        +compresslevel: 1
+
 test-paths:
   - tests
