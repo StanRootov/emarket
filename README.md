@@ -16,7 +16,7 @@ PostgreSQL -> Debezium -> Kafka -> Raw Writer -> MinIO (Parquet)
 
 Transactional Outbox публикует бизнес-события заказов в отдельный Kafka-топик. DWH получает изменения исходных таблиц через отдельный CDC-коннектор.
 
-Реализован контур от OLTP до Intermediate. Core, витрины, Superset и Airflow входят в оставшуюся часть MVP.
+Реализован контур от OLTP до аналитических витрин включительно. В оставшуюся часть MVP входят Superset, Airflow и сквозное интеграционное тестирование.
 
 ## Стек
 
@@ -59,13 +59,13 @@ Transactional Outbox публикует бизнес-события заказо
 | Staging | View |
 | Intermediate Events | Table |
 | Intermediate Current | Table |
-| Core Dimensions | Table (план) |
-| Core Facts | Table (план) |
-| Data Marts | Table / View (план) |
+| Core Dimensions | Table |
+| Core Facts | Table |
+| Data Marts | Table |
 
 Raw Writer получает новые CDC-события и подтверждает Kafka offsets после успешной записи и проверки объектов. dbt пересчитывает модели целиком при каждом build. Инкрементальная материализация dbt отложена до этапа после MVP.
 
-Последний проверенный build на v2: 27 моделей (9 views, 18 tables), 202 data tests, 11,83 с. `PASS=229 WARN=0 ERROR=0 SKIP=0`. Сверка всех Current-таблиц с OLTP по ключам ещё не завершена.
+На контрольном наборе v2 реализованы 40 моделей (9 views, 31 table) и 438 data tests. Полный набор тестов пройден. Состав витрин и определения метрик описаны в [BI design](docs/dwh/bi-design.md). Сквозная проверка новых изменений от OLTP до BI предстоит.
 
 Подробнее: [физический дизайн DWH](docs/dwh/physical-design.md).
 
@@ -124,6 +124,8 @@ docker compose logs --tail=80 greenplum
 docker compose run --rm dbt dbt build
 ```
 
+Перед подключением BI настроить пароль роли `bi_reader` по [инструкции](docs/architecture.md#доступ-bi). Роль создаётся при bootstrap Greenplum; для существующего volume скрипт создания роли выполняется отдельно.
+
 ### Подключения с хоста
 
 | Сервис | Адрес |
@@ -163,3 +165,4 @@ compose.yaml  локальный стенд
 - [Логическая модель DWH](docs/dwh/logical-model.md)
 - [Физический дизайн DWH](docs/dwh/physical-design.md)
 - [Спецификация синтетических данных](docs/data/synthetic-data-design.md)
+- [BI design](docs/dwh/bi-design.md)
