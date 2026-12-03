@@ -51,8 +51,6 @@ Airflow будет оркестрировать build в MVP. Переход н�
 
 ## Storage, distribution, partitioning
 
-## Storage, distribution, partitioning
-
 Физические параметры моделей Core задаются в `dbt_project.yml` на уровне каталогов `models/core/dimensions` и `models/core/facts`.
 
 | Объект | Storage | Distribution | Compression | Partitioning |

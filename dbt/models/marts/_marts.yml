@@ -1,0 +1,148 @@
+version: 2
+
+models:
+  - name: mart_orders
+    description: "Денормализованная витрина заказов для аналитики продаж, географии и исполнения. Одна строка на заказ."
+    columns:
+      - name: order_id
+        description: "Идентификатор заказа"
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              to: ref('fct_order')
+              field: order_id
+      - name: order_number
+        description: "Номер заказа"
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Идентификатор клиента"
+        data_tests:
+          - not_null
+      - name: gender
+        description: "Пол клиента"
+      - name: registered_at
+        description: "Дата и время регистрации клиента"
+      - name: status_code
+        description: "Код текущего статуса заказа"
+        data_tests:
+          - not_null
+      - name: status_name
+        description: "Наименование текущего статуса"
+      - name: is_final
+        description: "Признак конечного статуса"
+        data_tests:
+          - not_null
+      - name: delivery_type_id
+        description: "Идентификатор способа доставки"
+      - name: delivery_type_name
+        description: "Способ доставки"
+        data_tests:
+          - not_null
+      - name: payment_type_id
+        description: "Идентификатор способа оплаты"
+      - name: payment_type_name
+        description: "Способ оплаты"
+        data_tests:
+          - not_null
+      - name: city_id
+        description: "Идентификатор города исполнения заказа"
+        data_tests:
+          - not_null
+      - name: city_name
+        description: "Город исполнения заказа"
+        data_tests:
+          - not_null
+      - name: region_name
+        description: "Регион исполнения заказа"
+      - name: latitude
+        description: "Широта центра города (WGS84)"
+      - name: longitude
+        description: "Долгота центра города (WGS84)"
+      - name: timezone
+        description: "Часовой пояс города"
+        data_tests:
+          - not_null
+      - name: order_date_key
+        description: "Ключ даты создания заказа по московскому времени"
+      - name: order_date
+        description: "Дата создания заказа по московскому времени"
+        data_tests:
+          - not_null
+      - name: month_start_date
+        description: "Первый день месяца создания заказа"
+      - name: year
+        description: "Год создания заказа по московскому времени"
+      - name: month
+        description: "Месяц создания заказа по московскому времени"
+      - name: order_amount
+        description: "Стоимость товарных позиций заказа независимо от статуса"
+        data_tests:
+          - not_null
+      - name: order_count
+        description: "Количество заказов (1 на строку)"
+        data_tests:
+          - not_null
+      - name: line_count
+        description: "Количество товарных позиций"
+      - name: item_quantity
+        description: "Суммарное количество единиц товара"
+      - name: payment_duration_sec
+        description: "Время от создания до первой оплаты, секунды"
+      - name: completion_duration_sec
+        description: "Время от создания до первого завершения, секунды"
+      - name: cancellation_duration_sec
+        description: "Время от создания до первой отмены, секунды"
+      - name: created_at
+        description: "Время создания заказа"
+      - name: paid_at
+        description: "Время первой оплаты"
+      - name: completed_at
+        description: "Время первого завершения"
+      - name: cancelled_at
+        description: "Время первой отмены"
+      - name: local_created_at
+        description: "Время создания заказа в часовом поясе города"
+        data_tests:
+          - not_null
+      - name: local_hour
+        description: "Час создания заказа по местному времени (0–23)"
+        data_tests:
+          - not_null
+      - name: local_day_of_week
+        description: "ISO-день недели по местному времени (1–7)"
+        data_tests:
+          - not_null
+      - name: gmv_completed
+        description: "Стоимость товарных позиций завершённого заказа, иначе 0"
+        data_tests:
+          - not_null
+      - name: completed_order_count
+        description: "Признак завершённого заказа (0 или 1)"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+      - name: cancelled_order_count
+        description: "Признак отменённого заказа (0 или 1)"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+      - name: open_order_count
+        description: "Признак заказа в нефинальном статусе (0 или 1)"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [0, 1]
+              quote: false
+      - name: seasonal_period
+        description: "Сезонный период по дате создания заказа в московском бизнес-календаре"
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ["black_friday", "new_year", "march_8", "back_to_school", "regular"]

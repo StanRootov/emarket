@@ -31,5 +31,13 @@ models:
         +compresstype: zstd
         +compresslevel: 1
 
+    marts:
+      +schema: marts
+      +materialized: table
+      +appendoptimized: true
+      +orientation: column
+      +compresstype: zstd
+      +compresslevel: 1
+
 test-paths:
   - tests
