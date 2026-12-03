@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: mart_sales_daily
+    description: "Дневные показатели продаж по городам исполнения заказа. Grain: order_date_key, city_id. Дни без заказов отсутствуют."
+    columns:
+      - name: order_date_key
+        description: "Ключ даты создания заказа по московскому времени"
+        data_tests:
+          - not_null
+      - name: order_date
+        description: "Дата создания заказа по московскому времени"
+        data_tests:
+          - not_null
+      - name: month_start_date
+        description: "Первый день месяца создания заказа"
+        data_tests:
+          - not_null
+      - name: city_id
+        description: "Идентификатор города исполнения заказа"
+        data_tests:
+          - not_null
+      - name: city_name
+        description: "Город исполнения заказа"
+        data_tests:
+          - not_null
+      - name: region_name
+        description: "Регион исполнения заказа"
+        data_tests:
+          - not_null
+      - name: latitude
+        description: "Широта центра города (WGS84)"
+        data_tests:
+          - not_null
+      - name: longitude
+        description: "Долгота центра города (WGS84)"
+        data_tests:
+          - not_null
+      - name: seasonal_period
+        description: "Сезонный период по московскому бизнес-календарю"
+        data_tests:
+          - not_null
+      - name: order_count
+        description: "Количество заказов независимо от статуса"
+        data_tests:
+          - not_null
+      - name: completed_order_count
+        description: "Количество завершённых заказов"
+        data_tests:
+          - not_null
+      - name: cancelled_order_count
+        description: "Количество отменённых заказов"
+        data_tests:
+          - not_null
+      - name: open_order_count
+        description: "Количество заказов в нефинальном статусе"
+        data_tests:
+          - not_null
+      - name: order_amount
+        description: "Стоимость товарных позиций всех заказов независимо от статуса"
+        data_tests:
+          - not_null
+      - name: gmv_completed
+        description: "Стоимость товарных позиций завершённых заказов"
+        data_tests:
+          - not_null
+      - name: units_sold
+        description: "Количество единиц товара в завершённых заказах"
+        data_tests:
+          - not_null
