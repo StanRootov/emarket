@@ -251,8 +251,60 @@ services:
     depends_on:
       - greenplum
 
+  superset-db:
+    image: postgres:16-alpine
+    profiles: [bi]
+    environment:
+      POSTGRES_DB: superset
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: ${SUPERSET_DB_PASSWORD:-}
+    volumes:
+      - superset_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U superset -d superset"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  superset-init:
+    image: emarket-superset:6.1.0
+    profiles: [bi]
+    environment:
+      SUPERSET_CONFIG_PATH: /app/emarket/superset_config.py
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-}
+      SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD:-}
+      SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-}
+    volumes:
+      - ./superset:/app/emarket:ro
+    command: ["/bin/sh", "/app/emarket/init.sh"]
+    depends_on:
+      superset-db:
+        condition: service_healthy
+
+  superset:
+    image: emarket-superset:6.1.0
+    build:
+      context: ./superset
+    profiles: [bi]
+    environment:
+      SUPERSET_CONFIG_PATH: /app/emarket/superset_config.py
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-}
+      SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD:-}
+    volumes:
+      - ./superset:/app/emarket:ro
+    ports:
+      - "127.0.0.1:8088:8088"
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+      greenplum:
+        condition: service_started
+    restart: unless-stopped
+
 volumes:
   emarket_data:
   kafka_data:
   greenplum_data:
   minio_data:
+  superset_db_data:
