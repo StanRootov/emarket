@@ -304,9 +304,67 @@ services:
         condition: service_started
     restart: unless-stopped
 
+  airflow-db:
+    image: postgres:16-alpine
+    profiles: [orchestration]
+
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:-}
+
+    volumes:
+      - airflow_db_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U airflow -d airflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+    restart: unless-stopped
+
+  airflow:
+    image: emarket-airflow:3.4.0
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    profiles: [orchestration]
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin"
+      AIRFLOW__CORE__PARALLELISM: "4"
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:-}@airflow-db:5432/airflow
+      GREENPLUM_PASSWORD: ${GREENPLUM_PASSWORD}
+      DBT_PROJECT_DIR: /opt/emarket/dbt
+      DBT_PROFILES_DIR: /opt/emarket/dbt
+      DBT_TARGET_PATH: /opt/airflow/dbt-artifacts/target
+      DBT_LOG_PATH: /opt/airflow/dbt-artifacts/logs
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    volumes:
+      - airflow_data:/opt/airflow
+      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./dbt:/opt/emarket/dbt:ro
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    command: standalone
+
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
 volumes:
   emarket_data:
   kafka_data:
   greenplum_data:
   minio_data:
   superset_db_data:
+  airflow_db_data:
+  airflow_data:
+
