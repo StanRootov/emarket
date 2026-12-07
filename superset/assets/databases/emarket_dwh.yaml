@@ -1,0 +1,18 @@
+database_name: emarket_dwh
+sqlalchemy_uri: greenplum://bi_reader:XXXXXXXXXX@greenplum:5432/emarket_dwh
+cache_timeout: null
+expose_in_sqllab: true
+allow_run_async: false
+allow_ctas: false
+allow_cvas: false
+allow_dml: false
+allow_file_upload: false
+extra:
+  metadata_params: {}
+  engine_params: {}
+  metadata_cache_timeout: {}
+  schemas_allowed_for_file_upload: []
+impersonate_user: false
+configuration_method: sqlalchemy_form
+uuid: ed9b25a2-a022-4c4a-9285-15fa01a33ce3
+version: 1.0.0

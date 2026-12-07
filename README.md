@@ -16,7 +16,12 @@ PostgreSQL -> Debezium -> Kafka -> Raw Writer -> MinIO (Parquet)
 
 Transactional Outbox публикует бизнес-события заказов в отдельный Kafka-топик. DWH получает изменения исходных таблиц через отдельный CDC-коннектор.
 
-Реализован контур от OLTP до аналитических витрин включительно. В оставшуюся часть MVP входят Superset, Airflow и сквозное интеграционное тестирование.
+Реализован контур от OLTP до BI включительно. В Apache Superset
+созданы 37 графиков и пять дашбордов. Конфигурация BI хранится
+в Git и автоматически импортируется при инициализации Superset.
+
+В оставшуюся часть MVP входят оркестрация Airflow, мониторинг
+и сквозное интеграционное тестирование.
 
 ## Стек
 
@@ -29,7 +34,7 @@ Transactional Outbox публикует бизнес-события заказо
 | MinIO | Raw Storage |
 | Greenplum 6.27.1, PXF | SQL DWH, чтение Parquet |
 | dbt | SQL-модели, зависимости, тесты данных |
-| Apache Superset | BI (в плане MVP) |
+| Apache Superset 6.1.0 | BI, семантический слой, визуализация данных |
 | Apache Airflow | Оркестрация dbt (в плане MVP) |
 
 ## Данные
@@ -124,7 +129,34 @@ docker compose logs --tail=80 greenplum
 docker compose run --rm dbt dbt build
 ```
 
-Перед подключением BI настроить пароль роли `bi_reader` по [инструкции](docs/architecture.md#доступ-bi). Роль создаётся при bootstrap Greenplum; для существующего volume скрипт создания роли выполняется отдельно.
+### Запуск BI
+
+Задать в `.env` параметры `BI_READER_PASSWORD`,
+`SUPERSET_DB_PASSWORD`, `SUPERSET_ADMIN_PASSWORD`
+и `SUPERSET_SECRET_KEY`.
+
+При первоначальной инициализации Greenplum создаётся роль
+`bi_reader` с правами чтения схемы `marts` и устанавливается
+пароль из `BI_READER_PASSWORD`.
+
+Для существующего Greenplum volume порядок настройки описан
+в [архитектуре](docs/architecture.md#доступ-bi).
+
+После успешной сборки dbt:
+
+```bash
+docker compose --profile bi up -d --build superset
+curl http://localhost:8088/health
+```
+
+При первом запуске Superset конфигурация BI импортируется
+из `superset/assets/`. Повторная инициализация не перезаписывает
+существующие дашборды.
+
+Основной дашборд — `emarket Analytics`, объединяющий четыре
+аналитических раздела.
+
+Подробнее: [Superset](superset/README.md).
 
 ### Подключения с хоста
 
@@ -136,6 +168,7 @@ docker compose run --rm dbt dbt build
 | Kafka Connect REST | `http://localhost:8083` |
 | MinIO S3 API | `http://localhost:9000` |
 | MinIO Console | `http://localhost:9001` |
+| Superset | `http://localhost:8088` |
 
 Конфигурация предназначена для локального стенда. Порты опубликованы без ограничения на loopback в Compose; не открывать стенд в недоверенную сеть.
 
@@ -156,6 +189,7 @@ raw_writer/    Kafka consumer и запись Parquet
 greenplum/    bootstrap DWH, PXF и external tables
 dbt/          SQL-модели, макросы и data tests
 docs/         архитектура, модели данных и спецификация генератора
+superset/      BI-конфигурация, экспортированные assets и bootstrap
 compose.yaml  локальный стенд
 ```
 
@@ -166,3 +200,4 @@ compose.yaml  локальный стенд
 - [Физический дизайн DWH](docs/dwh/physical-design.md)
 - [Спецификация синтетических данных](docs/data/synthetic-data-design.md)
 - [BI design](docs/dwh/bi-design.md)
+- [Superset](superset/README.md)

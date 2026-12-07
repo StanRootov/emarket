@@ -77,14 +77,43 @@ Debezium исключает шесть полей `customer.tb_customers`: `last
 
 Модели создаются под `gpadmin`. Права на новые таблицы `marts` задаются через `ALTER DEFAULT PRIVILEGES FOR ROLE gpadmin IN SCHEMA marts`. При смене владельца моделей настройки требуется пересмотреть.
 
-Роль и привилегии создаются скриптом `greenplum/init/04_create_bi_reader.sql`. Если Greenplum уже инициализирован или bootstrap прервался до выполнения этого файла, выполнить скрипт отдельно под `gpadmin` в `emarket_dwh`. Пароль задаётся интерактивно после создания роли:
+Роль и привилегии создаются скриптом
+`greenplum/init/04_create_bi_reader.sql`. Пароль устанавливается
+скриптом `greenplum/init/05_set_bi_reader_password.sh`
+из переменной окружения `BI_READER_PASSWORD`.
+
+Если Greenplum уже инициализирован, init-скрипты автоматически
+не выполняются. Для настройки пароля существующей роли:
 
 ```bash
-docker compose exec -u gpadmin greenplum \
-  /usr/local/greenplum-db/bin/psql -d emarket_dwh
+docker compose exec -T -u gpadmin greenplum \
+    bash /docker-entrypoint-initdb.d/05_set_bi_reader_password.sh
 ```
 
-В psql выполнить `\password bi_reader`, затем `\q`. Пароль не хранится в Git. Ограничения относятся к прикладным схемам DWH; общие привилегии `PUBLIC` не изменялись.
+Пароль не хранится в Git. Ограничения относятся к прикладным
+схемам DWH; общие привилегии `PUBLIC` не изменялись.
+
+## BI и метаданные
+
+Apache Superset использует Greenplum как источник аналитических
+данных и отдельный PostgreSQL (`superset-db`) для хранения
+метаданных BI.
+
+Подключение к Greenplum выполняется под ролью `bi_reader`.
+Superset использует три физические витрины и один Virtual Dataset
+для распределения покупателей по частоте заказов.
+
+Конфигурация пяти дашбордов, 37 графиков, четырёх Dataset
+и подключения к Greenplum хранится в `superset/assets/`.
+
+Сервис `superset-init` выполняет миграции metadata DB, инициализацию
+ролей, создание администратора и импорт BI-конфигурации.
+Основной сервис Superset запускается после успешного завершения
+инициализации.
+
+Импорт проверен на отдельной чистой metadata DB с использованием
+существующего Greenplum. Полное восстановление платформы
+из пустых volumes проверяется отдельно.
 
 ## Ограничения источника
 

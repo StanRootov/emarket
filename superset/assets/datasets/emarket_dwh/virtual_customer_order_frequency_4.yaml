@@ -1,0 +1,103 @@
+table_name: virtual_customer_order_frequency
+main_dttm_col: order_date
+currency_code_column: null
+description: null
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: emarket_dwh
+schema: ''
+sql: "{% set period = get_time_filter(\n    'order_date',\n    target_type='DATE',\n\
+  \    remove_filter=True\n) %}\n{% set cities = filter_values('city_name', remove_filter=True)\
+  \ %}\n\nWITH customer_orders AS (\n    SELECT\n        customer_id,\n        SUM(order_count)\
+  \ AS orders\n    FROM marts.mart_orders\n    WHERE 1 = 1\n        {% if period.from_expr\
+  \ %}\n            AND order_date >= {{ period.from_expr }}\n        {% endif %}\n\
+  \        {% if period.to_expr %}\n            AND order_date < {{ period.to_expr\
+  \ }}\n        {% endif %}\n        {% if cities %}\n            AND city_name IN\
+  \ {{ cities | where_in }}\n        {% endif %}\n    GROUP BY customer_id\n)\nSELECT\n\
+  \    orders,\n    COUNT(*) AS buyers,\n    NULL::date AS order_date,\n    NULL::varchar\
+  \ AS city_name\nFROM customer_orders\nGROUP BY orders"
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 95168ed0-1306-44fd-a577-78c3ef574c5d
+metrics:
+- metric_name: count
+  verbose_name: COUNT(*)
+  metric_type: count
+  expression: COUNT(*)
+  description: null
+  d3format: null
+  currency: null
+  extra:
+    warning_markdown: ''
+  warning_text: null
+- metric_name: buyers
+  verbose_name: ''
+  metric_type: null
+  expression: SUM(buyers)
+  description: Buyers
+  d3format: null
+  currency: null
+  extra: {}
+  warning_text: null
+columns:
+- column_name: order_date
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: buyers
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: LONGINTEGER
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: orders
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: LONGINTEGER
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+- column_name: city_name
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: STRING
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: {}
+version: 1.0.0
+database_uuid: ed9b25a2-a022-4c4a-9285-15fa01a33ce3

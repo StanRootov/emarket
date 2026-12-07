@@ -8,6 +8,7 @@ services:
       GREENPLUM_DATABASE_NAME: emarket_dwh
       GREENPLUM_PASSWORD: ${GREENPLUM_PASSWORD}
       GREENPLUM_PXF_ENABLE: "true"
+      BI_READER_PASSWORD: ${BI_READER_PASSWORD:-}
 
       PGUSER: gpadmin
       PGHOST: greenplum
@@ -275,6 +276,7 @@ services:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-}
       SUPERSET_DB_PASSWORD: ${SUPERSET_DB_PASSWORD:-}
       SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-}
+      BI_READER_PASSWORD: ${BI_READER_PASSWORD:-}
     volumes:
       - ./superset:/app/emarket:ro
     command: ["/bin/sh", "/app/emarket/init.sh"]

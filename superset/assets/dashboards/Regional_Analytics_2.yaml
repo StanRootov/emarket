@@ -1,0 +1,309 @@
+dashboard_title: Regional Analytics
+description: null
+css: ''
+slug: null
+certified_by: ''
+certification_details: ''
+published: true
+uuid: 73673c5c-1a61-4381-afc0-be19453e45b2
+position:
+  CHART-CSqqsn3v6IAs_6zsLaYcr:
+    children: []
+    id: CHART-CSqqsn3v6IAs_6zsLaYcr
+    meta:
+      chartId: 14
+      height: 45
+      sliceName: Top 10 Cities by GMV
+      uuid: dc40b08f-1170-4517-9e2a-2ddf7cac177b
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-vWB6_AawnPTx5-sNhWZnD
+    type: CHART
+  CHART-CUl4rrr5xjPZI75ky6-dP:
+    children: []
+    id: CHART-CUl4rrr5xjPZI75ky6-dP
+    meta:
+      chartId: 15
+      height: 45
+      sliceName: Top 10 Cities by AOV
+      uuid: a8dea181-7883-4883-82c7-3024d306e78d
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-vWB6_AawnPTx5-sNhWZnD
+    type: CHART
+  CHART-explore-13-1:
+    children: []
+    id: CHART-explore-13-1
+    meta:
+      chartId: 13
+      height: 60
+      sliceName: Geographic Sales Distribution
+      uuid: b62360b7-0c6d-4499-b3a6-8718e2711804
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-SVC3FpJvdwttQ-3h37MGR
+    type: CHART
+  CHART-kmRHz-tcqxSI1IwM5mA29:
+    children: []
+    id: CHART-kmRHz-tcqxSI1IwM5mA29
+    meta:
+      chartId: 16
+      height: 50
+      sliceName: Top 10 Cities by Orders
+      uuid: a52b66d2-97b1-4374-b55d-ff371a730ea2
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-J5BUKI12cbr3Ta1SuhqM_
+    type: CHART
+  CHART-oWZrzuwT5x9cBHxtkKDgi:
+    children: []
+    id: CHART-oWZrzuwT5x9cBHxtkKDgi
+    meta:
+      chartId: 17
+      height: 50
+      sliceName: Delivery Type Distribution
+      uuid: 82ed0d1d-9437-4916-96c3-347d4671f196
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-J5BUKI12cbr3Ta1SuhqM_
+    type: CHART
+  CHART-z5G4iJLE7k0bHPhdCoTJF:
+    children: []
+    id: CHART-z5G4iJLE7k0bHPhdCoTJF
+    meta:
+      chartId: 18
+      height: 64
+      sliceName: Regional Category Mix
+      uuid: 6150f22e-3a01-4366-8a68-86c26a84f7bb
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-OLULaTWqpAOfWoVrxbn2x
+    type: CHART
+  DASHBOARD_VERSION_KEY: v2
+  GRID_ID:
+    children:
+    - ROW-SVC3FpJvdwttQ-3h37MGR
+    - ROW-vWB6_AawnPTx5-sNhWZnD
+    - ROW-J5BUKI12cbr3Ta1SuhqM_
+    - ROW-OLULaTWqpAOfWoVrxbn2x
+    id: GRID_ID
+    parents:
+    - ROOT_ID
+    type: GRID
+  HEADER_ID:
+    id: HEADER_ID
+    meta:
+      text: Regional Analytics
+    type: HEADER
+  ROOT_ID:
+    children:
+    - GRID_ID
+    id: ROOT_ID
+    type: ROOT
+  ROW-J5BUKI12cbr3Ta1SuhqM_:
+    children:
+    - CHART-kmRHz-tcqxSI1IwM5mA29
+    - CHART-oWZrzuwT5x9cBHxtkKDgi
+    id: ROW-J5BUKI12cbr3Ta1SuhqM_
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  ROW-OLULaTWqpAOfWoVrxbn2x:
+    children:
+    - CHART-z5G4iJLE7k0bHPhdCoTJF
+    id: ROW-OLULaTWqpAOfWoVrxbn2x
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  ROW-SVC3FpJvdwttQ-3h37MGR:
+    children:
+    - CHART-explore-13-1
+    id: ROW-SVC3FpJvdwttQ-3h37MGR
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+  ROW-vWB6_AawnPTx5-sNhWZnD:
+    children:
+    - CHART-CSqqsn3v6IAs_6zsLaYcr
+    - CHART-CUl4rrr5xjPZI75ky6-dP
+    id: ROW-vWB6_AawnPTx5-sNhWZnD
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: ROW
+metadata:
+  chart_configuration:
+    '13':
+      id: 13
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+    '14':
+      id: 14
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 13
+        - 15
+        - 16
+        - 17
+        - 18
+    '15':
+      id: 15
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 13
+        - 14
+        - 16
+        - 17
+        - 18
+    '16':
+      id: 16
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 13
+        - 14
+        - 15
+        - 17
+        - 18
+    '17':
+      id: 17
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 18
+    '18':
+      id: 18
+      crossFilters:
+        scope: global
+        chartsInScope:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    chartsInScope:
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+  native_filter_configuration:
+  - name: Period
+    filterType: filter_time
+    description: ''
+    type: NATIVE_FILTER
+    defaultValueQueriesData: null
+    requiredFirst: {}
+    controlValues:
+      enableEmptyFilter: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    id: NATIVE_FILTER-tmJz2-Z9a_tLGkzScA0i7
+    chartsInScope:
+    - 13
+    - 14
+    - 15
+    - 16
+    - 18
+    - 17
+    tabsInScope: []
+  - id: NATIVE_FILTER-MQyqaGdWGCQbWuobNaCTU
+    type: NATIVE_FILTER
+    name: City
+    filterType: filter_select
+    description: ''
+    targets:
+    - column:
+        name: city_name
+      datasetUuid: 003c4480-cb5a-4d69-aea9-4a756daa9264
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    controlValues:
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      creatable: false
+      multiSelect: true
+      searchAllOptions: false
+      inverseSelection: false
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    cascadeParentIds: []
+    sortMetric: null
+    chartsInScope:
+    - 13
+    - 14
+    - 15
+    - 16
+    - 18
+    - 17
+    tabsInScope: []
+  chart_customization_config: []
+  map_label_colors:
+    gmv: '#1FA8C9'
+    aov: '#6BD3B3'
+    orders: '#1FA8C9'
+    "gmv, \u042D\u043B\u0435\u043A\u0442\u0440\u043E\u043D\u0438\u043A\u0430": '#1FA8C9'
+    "gmv, \u0411\u044B\u0442\u043E\u0432\u0430\u044F \u0442\u0435\u0445\u043D\u0438\u043A\u0430": '#454E7C'
+    "gmv, \u0414\u043E\u043C \u0438 \u0441\u0430\u0434": '#5AC189'
+    "gmv, \u041A\u0440\u0430\u0441\u043E\u0442\u0430 \u0438 \u0437\u0434\u043E\u0440\u043E\u0432\u044C\u0435": '#FF7F44'
+    "gmv, \u041F\u0440\u043E\u0434\u0443\u043A\u0442\u044B \u043F\u0438\u0442\u0430\u043D\u0438\u044F": '#666666'
+    "\u041A\u0443\u0440\u044C\u0435\u0440\u0441\u043A\u0430\u044F \u0434\u043E\u0441\u0442\u0430\u0432\u043A\u0430": '#1FA8C9'
+    "\u0421\u0430\u043C\u043E\u0432\u044B\u0432\u043E\u0437": '#454E7C'
+  color_scheme: ''
+  refresh_frequency: 0
+  color_scheme_domain: []
+  expanded_slices: {}
+  label_colors: {}
+  shared_label_colors: []
+  timed_refresh_immune_slices: []
+  cross_filters_enabled: true
+  default_filters: '{}'
+theme_uuid: null
+version: 1.0.0

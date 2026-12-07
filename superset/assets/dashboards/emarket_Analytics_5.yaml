@@ -1,0 +1,1667 @@
+dashboard_title: emarket Analytics
+description: null
+css: ''
+slug: null
+certified_by: ''
+certification_details: ''
+published: true
+uuid: 28167698-8da9-4beb-8687-49b5af2e888f
+position:
+  CHART-1-CHART-8PAMiG4jY4ivFIYLcsKx5:
+    children: []
+    id: CHART-1-CHART-8PAMiG4jY4ivFIYLcsKx5
+    meta:
+      chartId: 9
+      height: 42
+      sliceName: Order Status Distribution
+      uuid: 1b6f32c4-1625-4c54-af74-eac900261bfd
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-N8cqwAXNDYn7bIASyfwu5
+    type: CHART
+  CHART-1-CHART-Br82jFvTxoll7NwmLy8wa:
+    children: []
+    id: CHART-1-CHART-Br82jFvTxoll7NwmLy8wa
+    meta:
+      chartId: 11
+      height: 50
+      sliceName: "Black Friday \u2014 Orders per Day"
+      uuid: 8756662f-e544-47fd-8728-e89922244fec
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-UVrYOKFDNZxN2QVSUtLvZ
+    type: CHART
+  CHART-1-CHART-G6uYkkaWPCIM73jTU_SB0:
+    children: []
+    id: CHART-1-CHART-G6uYkkaWPCIM73jTU_SB0
+    meta:
+      chartId: 12
+      height: 50
+      sliceName: Black Friday - Cancellation Rate
+      uuid: e6d8fe7b-da19-4ca6-8281-a5a3a9573682
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-UVrYOKFDNZxN2QVSUtLvZ
+    type: CHART
+  CHART-1-CHART-HCvTVM_VB7YKs_r1Wm1FL:
+    children: []
+    id: CHART-1-CHART-HCvTVM_VB7YKs_r1Wm1FL
+    meta:
+      chartId: 10
+      height: 50
+      sliceName: Customer Activity Heatmap
+      uuid: a3a65ba9-0c93-4155-99fd-d194f2f16e89
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW--GH_34Gpq4eitb-6nDCbW
+    type: CHART
+  CHART-1-CHART-NDAHypVOpBpRIJh1pxa0j:
+    children: []
+    id: CHART-1-CHART-NDAHypVOpBpRIJh1pxa0j
+    meta:
+      chartId: 8
+      height: 42
+      sliceName: GMV by Category
+      uuid: e6f5df0d-9f09-4bf7-9c0e-5affa35859d3
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-N8cqwAXNDYn7bIASyfwu5
+    type: CHART
+  CHART-1-CHART-Xsbwdy2OV7iEvgIbnHAmb:
+    children: []
+    id: CHART-1-CHART-Xsbwdy2OV7iEvgIbnHAmb
+    meta:
+      chartId: 6
+      height: 26
+      sliceName: Monthly Orders
+      uuid: 095b5466-99e1-415f-b198-3468c165a594
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-YeTQQMisEvJ34HMVqG8ct
+    type: CHART
+  CHART-1-CHART-cxrIUjdKKJn6o5budzgSW:
+    children: []
+    id: CHART-1-CHART-cxrIUjdKKJn6o5budzgSW
+    meta:
+      chartId: 1
+      height: 16
+      sliceName: GMV
+      uuid: aa6df23e-248a-4c90-bdbc-2b490750f274
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-tAynFSwEKor33ncpURzGQ
+    type: CHART
+  CHART-1-CHART-explore-2-1:
+    children: []
+    id: CHART-1-CHART-explore-2-1
+    meta:
+      chartId: 2
+      height: 16
+      sliceName: AOV
+      uuid: 48910ac0-c6db-4d1c-8a48-257e2c33af8f
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-tAynFSwEKor33ncpURzGQ
+    type: CHART
+  CHART-1-CHART-explore-3-1:
+    children: []
+    id: CHART-1-CHART-explore-3-1
+    meta:
+      chartId: 3
+      height: 16
+      sliceName: Orders
+      uuid: c763cc60-2008-4383-a779-efdcd91adc09
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-tAynFSwEKor33ncpURzGQ
+    type: CHART
+  CHART-1-CHART-explore-4-1:
+    children: []
+    id: CHART-1-CHART-explore-4-1
+    meta:
+      chartId: 4
+      height: 16
+      sliceName: Buyers
+      uuid: fb76efe3-c926-49a8-afb4-6f9ddc95f5ca
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-tAynFSwEKor33ncpURzGQ
+    type: CHART
+  CHART-1-CHART-explore-7-1:
+    children: []
+    id: CHART-1-CHART-explore-7-1
+    meta:
+      chartId: 7
+      height: 27
+      sliceName: "GMV Growth \u2014 MoM / YoY"
+      uuid: 55160ec5-fb5e-4c3f-8955-80be05b92ec8
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-EwepJMsobi7nBRe2eohtH
+    type: CHART
+  CHART-1-CHART-g6lCFCKTk3oPHhnCMWxGx:
+    children: []
+    id: CHART-1-CHART-g6lCFCKTk3oPHhnCMWxGx
+    meta:
+      chartId: 5
+      height: 26
+      sliceName: Monthly GMV
+      uuid: 254311f6-d184-47ac-93f9-6acc50920902
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-YeTQQMisEvJ34HMVqG8ct
+    type: CHART
+  CHART-2-CHART-CSqqsn3v6IAs_6zsLaYcr:
+    children: []
+    id: CHART-2-CHART-CSqqsn3v6IAs_6zsLaYcr
+    meta:
+      chartId: 14
+      height: 45
+      sliceName: Top 10 Cities by GMV
+      uuid: dc40b08f-1170-4517-9e2a-2ddf7cac177b
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - ROW-2-ROW-vWB6_AawnPTx5-sNhWZnD
+    type: CHART
+  CHART-2-CHART-CUl4rrr5xjPZI75ky6-dP:
+    children: []
+    id: CHART-2-CHART-CUl4rrr5xjPZI75ky6-dP
+    meta:
+      chartId: 15
+      height: 45
+      sliceName: Top 10 Cities by AOV
+      uuid: a8dea181-7883-4883-82c7-3024d306e78d
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - ROW-2-ROW-vWB6_AawnPTx5-sNhWZnD
+    type: CHART
+  CHART-2-CHART-explore-13-1:
+    children: []
+    id: CHART-2-CHART-explore-13-1
+    meta:
+      chartId: 13
+      height: 60
+      sliceName: Geographic Sales Distribution
+      uuid: b62360b7-0c6d-4499-b3a6-8718e2711804
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - ROW-2-ROW-SVC3FpJvdwttQ-3h37MGR
+    type: CHART
+  CHART-2-CHART-kmRHz-tcqxSI1IwM5mA29:
+    children: []
+    id: CHART-2-CHART-kmRHz-tcqxSI1IwM5mA29
+    meta:
+      chartId: 16
+      height: 50
+      sliceName: Top 10 Cities by Orders
+      uuid: a52b66d2-97b1-4374-b55d-ff371a730ea2
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - ROW-2-ROW-J5BUKI12cbr3Ta1SuhqM_
+    type: CHART
+  CHART-2-CHART-oWZrzuwT5x9cBHxtkKDgi:
+    children: []
+    id: CHART-2-CHART-oWZrzuwT5x9cBHxtkKDgi
+    meta:
+      chartId: 17
+      height: 50
+      sliceName: Delivery Type Distribution
+      uuid: 82ed0d1d-9437-4916-96c3-347d4671f196
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - ROW-2-ROW-J5BUKI12cbr3Ta1SuhqM_
+    type: CHART
+  CHART-2-CHART-z5G4iJLE7k0bHPhdCoTJF:
+    children: []
+    id: CHART-2-CHART-z5G4iJLE7k0bHPhdCoTJF
+    meta:
+      chartId: 18
+      height: 64
+      sliceName: Regional Category Mix
+      uuid: 6150f22e-3a01-4366-8a68-86c26a84f7bb
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - ROW-2-ROW-OLULaTWqpAOfWoVrxbn2x
+    type: CHART
+  CHART-3-CHART-Aq7zKAnumXbsTxjdnyHog:
+    children: []
+    id: CHART-3-CHART-Aq7zKAnumXbsTxjdnyHog
+    meta:
+      chartId: 26
+      height: 50
+      sliceName: Basket Size Distribution
+      uuid: 922a22a3-caaa-4608-bf19-eda932d18310
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-P9Tr9NTzB7sTyiZSCLbLU
+    type: CHART
+  CHART-3-CHART-HbIvfQmLLmwfrD-Y6v3fY:
+    children: []
+    id: CHART-3-CHART-HbIvfQmLLmwfrD-Y6v3fY
+    meta:
+      chartId: 21
+      height: 24
+      sliceName: Average Basket Size
+      uuid: cd9ab8d8-c14c-4e3b-850a-07b9ce2d4120
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL
+    type: CHART
+  CHART-3-CHART-MrVKAxf-hBwXETONvdsD9:
+    children: []
+    id: CHART-3-CHART-MrVKAxf-hBwXETONvdsD9
+    meta:
+      chartId: 24
+      height: 50
+      sliceName: Top 10 Brands by GMV
+      uuid: 45c571b0-a664-4ce1-814b-66718b725ae2
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-t0WRvgZ19bypvhiZDv4U9
+    type: CHART
+  CHART-3-CHART-SARGMGz-ELtULuYNsH_LL:
+    children: []
+    id: CHART-3-CHART-SARGMGz-ELtULuYNsH_LL
+    meta:
+      chartId: 25
+      height: 59
+      sliceName: Product Category Hierarchy
+      uuid: 919fb2db-72aa-438c-938d-26f4657831fc
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-7GMVS99v1jLtvy0FkZ-Zo
+    type: CHART
+  CHART-3-CHART-e5fuoCXXpclePvj-kihb_:
+    children: []
+    id: CHART-3-CHART-e5fuoCXXpclePvj-kihb_
+    meta:
+      chartId: 20
+      height: 24
+      sliceName: Units Sold
+      uuid: 632dd079-2641-4ccf-90ee-d0582553029e
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL
+    type: CHART
+  CHART-3-CHART-mL03KHDpd6qJAeRnqMfqv:
+    children: []
+    id: CHART-3-CHART-mL03KHDpd6qJAeRnqMfqv
+    meta:
+      chartId: 27
+      height: 50
+      sliceName: Customer Order Frequency
+      uuid: 903610b5-5621-46bc-984e-0b6bfc871d7d
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-P9Tr9NTzB7sTyiZSCLbLU
+    type: CHART
+  CHART-3-CHART-srfc-d6VAx24A8z0YX6Fl:
+    children: []
+    id: CHART-3-CHART-srfc-d6VAx24A8z0YX6Fl
+    meta:
+      chartId: 22
+      height: 24
+      sliceName: Orders per Buyer
+      uuid: 76a5a8b1-96ea-4daa-86cd-7339590fd0e5
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL
+    type: CHART
+  CHART-3-CHART-tWpngw6yfJPlWh-za4t1k:
+    children: []
+    id: CHART-3-CHART-tWpngw6yfJPlWh-za4t1k
+    meta:
+      chartId: 23
+      height: 50
+      sliceName: Top 10 Products by GMV
+      uuid: cc27b828-4766-411f-af65-f14a0ffda676
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-t0WRvgZ19bypvhiZDv4U9
+    type: CHART
+  CHART-3-CHART-v4azN50L5s9_4-qYxp8bG:
+    children: []
+    id: CHART-3-CHART-v4azN50L5s9_4-qYxp8bG
+    meta:
+      chartId: 19
+      height: 24
+      sliceName: Products Sold
+      uuid: a968881f-7b85-4d02-ae35-87489e4fb620
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL
+    type: CHART
+  CHART-4-CHART-W6cSh0WKSzpIwSHzQLdzG:
+    children: []
+    id: CHART-4-CHART-W6cSh0WKSzpIwSHzQLdzG
+    meta:
+      chartId: 28
+      height: 22
+      sliceName: Completion Rate
+      uuid: ce2b290b-90b6-4c99-9b01-b0628c9da5bb
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    type: CHART
+  CHART-4-CHART-explore-29-1:
+    children: []
+    id: CHART-4-CHART-explore-29-1
+    meta:
+      chartId: 29
+      height: 22
+      sliceName: Cancellation Rate
+      uuid: 92b47779-a77b-4f5c-b70f-6d9cda616a9b
+      width: 3
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    type: CHART
+  CHART-4-CHART-explore-30-1:
+    children: []
+    id: CHART-4-CHART-explore-30-1
+    meta:
+      chartId: 30
+      height: 22
+      sliceName: Open Orders
+      uuid: 4fb8f0d0-f756-4885-8c7f-afeb7b7233be
+      width: 2
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    type: CHART
+  CHART-4-CHART-explore-31-1:
+    children: []
+    id: CHART-4-CHART-explore-31-1
+    meta:
+      chartId: 31
+      height: 22
+      sliceName: P50 Completion Time
+      uuid: 3ae91cc0-b0de-4ddc-8711-06d71a2f0a10
+      width: 2
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    type: CHART
+  CHART-4-CHART-explore-32-1:
+    children: []
+    id: CHART-4-CHART-explore-32-1
+    meta:
+      chartId: 32
+      height: 22
+      sliceName: P95 Completion Time
+      uuid: 1f90a338-21e6-4da6-aad1-c76099318f8a
+      width: 2
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    type: CHART
+  CHART-4-CHART-explore-33-1:
+    children: []
+    id: CHART-4-CHART-explore-33-1
+    meta:
+      chartId: 33
+      height: 50
+      sliceName: Monthly Order Status Distribution
+      uuid: d7153da4-ab1d-47fd-9634-f006aced0553
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-rek21cQbUaKzno6Eg9IbM
+    type: CHART
+  CHART-4-CHART-explore-34-1:
+    children: []
+    id: CHART-4-CHART-explore-34-1
+    meta:
+      chartId: 34
+      height: 50
+      sliceName: "Monthly Completion Time \u2014 P50 / P95"
+      uuid: 4d2a8ff8-ca1f-46e3-ae4b-c7d3d3b3245f
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-P8YpznFeRYw9lSisOEcK-
+    type: CHART
+  CHART-4-CHART-explore-35-1:
+    children: []
+    id: CHART-4-CHART-explore-35-1
+    meta:
+      chartId: 35
+      height: 50
+      sliceName: Completion Time by Delivery Type
+      uuid: 4a4d2819-1ef7-4293-8dd0-dadee32ee772
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-yKkQTXQdHhgnlulQzXN9x
+    type: CHART
+  CHART-4-CHART-explore-36-1:
+    children: []
+    id: CHART-4-CHART-explore-36-1
+    meta:
+      chartId: 36
+      height: 50
+      sliceName: Cancellation Rate by Delivery Type
+      uuid: 8b2fb42d-d646-422c-960d-f9c2de90399b
+      width: 6
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-yKkQTXQdHhgnlulQzXN9x
+    type: CHART
+  CHART-4-CHART-explore-37-1:
+    children: []
+    id: CHART-4-CHART-explore-37-1
+    meta:
+      chartId: 37
+      height: 50
+      sliceName: Payment Type Distribution
+      uuid: 4b506bf8-7a1a-42c8-9a57-aabda9e713dd
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-r957ipxJu66VM-HEvu3hk
+    type: CHART
+  DASHBOARD_VERSION_KEY: v2
+  GRID_ID:
+    children:
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    id: GRID_ID
+    parents:
+    - ROOT_ID
+    type: GRID
+  HEADER_ID:
+    id: HEADER_ID
+    meta:
+      text: emarket Analytics
+    type: HEADER
+  MARKDOWN-1-MARKDOWN-Amr0rLcYl2B68FXuWl6cv:
+    children: []
+    id: MARKDOWN-1-MARKDOWN-Amr0rLcYl2B68FXuWl6cv
+    meta:
+      code: "### \u0412\u043B\u0438\u044F\u043D\u0438\u0435 \u0441\u0435\u0437\u043E\
+        \u043D\u043D\u044B\u0445 \u043A\u0430\u043C\u043F\u0430\u043D\u0438\u0439\
+        \ (\u041D\u043E\u044F\u0431\u0440\u044C 2025 \xB7 \u0412\u0441\u0435 \u0433\
+        \u043E\u0440\u043E\u0434\u0430)\n\u0421\u0440\u0430\u0432\u043D\u0435\u043D\
+        \u0438\u0435 \u043F\u043E\u043A\u0443\u043F\u0430\u0442\u0435\u043B\u044C\u0441\
+        \u043A\u043E\u0439 \u0430\u043A\u0442\u0438\u0432\u043D\u043E\u0441\u0442\u0438\
+        \ \u0438 \u0434\u043E\u043B\u0438 \u043E\u0442\u043C\u0435\u043D\u0451\u043D\
+        \u043D\u044B\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u0432 \u043F\
+        \u0435\u0440\u0438\u043E\u0434 \u0427\u0451\u0440\u043D\u043E\u0439 \u043F\
+        \u044F\u0442\u043D\u0438\u0446\u044B (26\u201330 \u043D\u043E\u044F\u0431\u0440\
+        \u044F) \u0438 \u0432 \u043E\u0431\u044B\u0447\u043D\u044B\u0435 \u0434\u043D\
+        \u0438. \u0424\u0438\u043B\u044C\u0442\u0440\u044B \u0434\u0430\u0448\u0431\
+        \u043E\u0440\u0434\u0430 \u043D\u0435 \u0432\u043B\u0438\u044F\u044E\u0442\
+        \ \u043D\u0430 \u044D\u0442\u043E\u0442 \u0431\u043B\u043E\u043A."
+      height: -3
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-RRLgC_yNTHoDLkFmdHDmx
+    type: MARKDOWN
+  MARKDOWN-1-MARKDOWN-VOSo7bru6yiCiS2ptiwIz:
+    children: []
+    id: MARKDOWN-1-MARKDOWN-VOSo7bru6yiCiS2ptiwIz
+    meta:
+      code: "### \u0414\u0438\u043D\u0430\u043C\u0438\u043A\u0430 GMV (\u0414\u0435\
+        \u043A\u0430\u0431\u0440\u044C 2025 \u2014 \u043E\u043A\u0442\u044F\u0431\u0440\
+        \u044C 2026)\n\u0421\u0440\u0430\u0432\u043D\u0435\u043D\u0438\u0435 \u0441\
+        \ \u043F\u0440\u0435\u0434\u044B\u0434\u0443\u0449\u0438\u043C \u043C\u0435\
+        \u0441\u044F\u0446\u0435\u043C (MoM) \u0438 \u0430\u043D\u0430\u043B\u043E\
+        \u0433\u0438\u0447\u043D\u044B\u043C \u043C\u0435\u0441\u044F\u0446\u0435\u043C\
+        \ \u043F\u0440\u043E\u0448\u043B\u043E\u0433\u043E \u0433\u043E\u0434\u0430\
+        \ (YoY). \u0423\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\u0441\u044F\
+        \ \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E\u043B\u043D\u044B\u0435\
+        \ \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u043D\u044B\u0435 \u043C\
+        \u0435\u0441\u044F\u0446\u044B. \u041F\u0440\u0438\u043C\u0435\u043D\u044F\
+        \u0435\u0442\u0441\u044F \u0444\u0438\u043B\u044C\u0442\u0440 \u043F\u043E\
+        \ \u0433\u043E\u0440\u043E\u0434\u0443."
+      height: 10
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - ROW-1-ROW-WnDbD5QC3Fg0nKLqoM1R3
+    type: MARKDOWN
+  MARKDOWN-4-MARKDOWN-zZIY8vSWKH7sXZdxiz3a8:
+    children: []
+    id: MARKDOWN-4-MARKDOWN-zZIY8vSWKH7sXZdxiz3a8
+    meta:
+      code: "### \u0418\u0441\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u0435 \u0437\
+        \u0430\u043A\u0430\u0437\u043E\u0432\n\n\u0417\u0430\u043A\u0430\u0437\u044B\
+        \ \u0433\u0440\u0443\u043F\u043F\u0438\u0440\u0443\u044E\u0442\u0441\u044F\
+        \ \u043F\u043E \u0434\u0430\u0442\u0435 \u0441\u043E\u0437\u0434\u0430\u043D\
+        \u0438\u044F.\n\u0421\u0442\u0430\u0442\u0443\u0441\u044B \u043E\u0442\u0440\
+        \u0430\u0436\u0430\u044E\u0442 \u0441\u043E\u0441\u0442\u043E\u044F\u043D\u0438\
+        \u0435 \u043D\u0430 \u043C\u043E\u043C\u0435\u043D\u0442 \u043F\u043E\u0441\
+        \u043B\u0435\u0434\u043D\u0435\u0433\u043E \u043E\u0431\u043D\u043E\u0432\u043B\
+        \u0435\u043D\u0438\u044F \u0434\u0430\u043D\u043D\u044B\u0445.\n\nP50 \u0438\
+        \ P95 \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u044B\u0432\u0430\u044E\u0442\
+        \u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u043E \u0437\u0430\
+        \u0432\u0435\u0440\u0448\u0451\u043D\u043D\u044B\u043C \u0437\u0430\u043A\u0430\
+        \u0437\u0430\u043C.\n\u0414\u043B\u044F \u043D\u0435\u0434\u0430\u0432\u043D\
+        \u0438\u0445 \u0437\u0430\u043A\u0430\u0437\u043E\u0432 \u043F\u043E\u043A\
+        \u0430\u0437\u0430\u0442\u0435\u043B\u0438 \u0438\u0441\u043F\u043E\u043B\u043D\
+        \u0435\u043D\u0438\u044F \u043C\u043E\u0433\u0443\u0442 \u0438\u0437\u043C\
+        \u0435\u043D\u044F\u0442\u044C\u0441\u044F."
+      height: 14
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - ROW-4-ROW-eb8X1OlOxcdpJgSfAKleE
+    type: MARKDOWN
+  ROOT_ID:
+    children:
+    - GRID_ID
+    id: ROOT_ID
+    type: ROOT
+  ROW-1-ROW--GH_34Gpq4eitb-6nDCbW:
+    children:
+    - CHART-1-CHART-HCvTVM_VB7YKs_r1Wm1FL
+    id: ROW-1-ROW--GH_34Gpq4eitb-6nDCbW
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-EwepJMsobi7nBRe2eohtH:
+    children:
+    - CHART-1-CHART-explore-7-1
+    id: ROW-1-ROW-EwepJMsobi7nBRe2eohtH
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-N8cqwAXNDYn7bIASyfwu5:
+    children:
+    - CHART-1-CHART-NDAHypVOpBpRIJh1pxa0j
+    - CHART-1-CHART-8PAMiG4jY4ivFIYLcsKx5
+    id: ROW-1-ROW-N8cqwAXNDYn7bIASyfwu5
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-RRLgC_yNTHoDLkFmdHDmx:
+    children:
+    - MARKDOWN-1-MARKDOWN-Amr0rLcYl2B68FXuWl6cv
+    id: ROW-1-ROW-RRLgC_yNTHoDLkFmdHDmx
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-UVrYOKFDNZxN2QVSUtLvZ:
+    children:
+    - CHART-1-CHART-Br82jFvTxoll7NwmLy8wa
+    - CHART-1-CHART-G6uYkkaWPCIM73jTU_SB0
+    id: ROW-1-ROW-UVrYOKFDNZxN2QVSUtLvZ
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-WnDbD5QC3Fg0nKLqoM1R3:
+    children:
+    - MARKDOWN-1-MARKDOWN-VOSo7bru6yiCiS2ptiwIz
+    id: ROW-1-ROW-WnDbD5QC3Fg0nKLqoM1R3
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-YeTQQMisEvJ34HMVqG8ct:
+    children:
+    - CHART-1-CHART-g6lCFCKTk3oPHhnCMWxGx
+    - CHART-1-CHART-Xsbwdy2OV7iEvgIbnHAmb
+    id: ROW-1-ROW-YeTQQMisEvJ34HMVqG8ct
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-1-ROW-tAynFSwEKor33ncpURzGQ:
+    children:
+    - CHART-1-CHART-cxrIUjdKKJn6o5budzgSW
+    - CHART-1-CHART-explore-2-1
+    - CHART-1-CHART-explore-3-1
+    - CHART-1-CHART-explore-4-1
+    id: ROW-1-ROW-tAynFSwEKor33ncpURzGQ
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    type: ROW
+  ROW-2-ROW-J5BUKI12cbr3Ta1SuhqM_:
+    children:
+    - CHART-2-CHART-kmRHz-tcqxSI1IwM5mA29
+    - CHART-2-CHART-oWZrzuwT5x9cBHxtkKDgi
+    id: ROW-2-ROW-J5BUKI12cbr3Ta1SuhqM_
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    type: ROW
+  ROW-2-ROW-OLULaTWqpAOfWoVrxbn2x:
+    children:
+    - CHART-2-CHART-z5G4iJLE7k0bHPhdCoTJF
+    id: ROW-2-ROW-OLULaTWqpAOfWoVrxbn2x
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    type: ROW
+  ROW-2-ROW-SVC3FpJvdwttQ-3h37MGR:
+    children:
+    - CHART-2-CHART-explore-13-1
+    id: ROW-2-ROW-SVC3FpJvdwttQ-3h37MGR
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    type: ROW
+  ROW-2-ROW-vWB6_AawnPTx5-sNhWZnD:
+    children:
+    - CHART-2-CHART-CSqqsn3v6IAs_6zsLaYcr
+    - CHART-2-CHART-CUl4rrr5xjPZI75ky6-dP
+    id: ROW-2-ROW-vWB6_AawnPTx5-sNhWZnD
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-tGGK-EXwakbK_7irvnli1
+    type: ROW
+  ROW-3-ROW-7GMVS99v1jLtvy0FkZ-Zo:
+    children:
+    - CHART-3-CHART-SARGMGz-ELtULuYNsH_LL
+    id: ROW-3-ROW-7GMVS99v1jLtvy0FkZ-Zo
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    type: ROW
+  ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL:
+    children:
+    - CHART-3-CHART-v4azN50L5s9_4-qYxp8bG
+    - CHART-3-CHART-e5fuoCXXpclePvj-kihb_
+    - CHART-3-CHART-srfc-d6VAx24A8z0YX6Fl
+    - CHART-3-CHART-HbIvfQmLLmwfrD-Y6v3fY
+    id: ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    type: ROW
+  ROW-3-ROW-P9Tr9NTzB7sTyiZSCLbLU:
+    children:
+    - CHART-3-CHART-Aq7zKAnumXbsTxjdnyHog
+    - CHART-3-CHART-mL03KHDpd6qJAeRnqMfqv
+    id: ROW-3-ROW-P9Tr9NTzB7sTyiZSCLbLU
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    type: ROW
+  ROW-3-ROW-t0WRvgZ19bypvhiZDv4U9:
+    children:
+    - CHART-3-CHART-tWpngw6yfJPlWh-za4t1k
+    - CHART-3-CHART-MrVKAxf-hBwXETONvdsD9
+    id: ROW-3-ROW-t0WRvgZ19bypvhiZDv4U9
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-beuduh_Ruep7s9gU57RoW
+    type: ROW
+  ROW-4-ROW-G1ihsajqtMXusT0ZlghaW:
+    children:
+    - CHART-4-CHART-explore-29-1
+    - CHART-4-CHART-W6cSh0WKSzpIwSHzQLdzG
+    - CHART-4-CHART-explore-30-1
+    - CHART-4-CHART-explore-31-1
+    - CHART-4-CHART-explore-32-1
+    id: ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    type: ROW
+  ROW-4-ROW-P8YpznFeRYw9lSisOEcK-:
+    children:
+    - CHART-4-CHART-explore-34-1
+    id: ROW-4-ROW-P8YpznFeRYw9lSisOEcK-
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    type: ROW
+  ROW-4-ROW-eb8X1OlOxcdpJgSfAKleE:
+    children:
+    - MARKDOWN-4-MARKDOWN-zZIY8vSWKH7sXZdxiz3a8
+    id: ROW-4-ROW-eb8X1OlOxcdpJgSfAKleE
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    type: ROW
+  ROW-4-ROW-r957ipxJu66VM-HEvu3hk:
+    children:
+    - CHART-4-CHART-explore-37-1
+    id: ROW-4-ROW-r957ipxJu66VM-HEvu3hk
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    type: ROW
+  ROW-4-ROW-rek21cQbUaKzno6Eg9IbM:
+    children:
+    - CHART-4-CHART-explore-33-1
+    id: ROW-4-ROW-rek21cQbUaKzno6Eg9IbM
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    type: ROW
+  ROW-4-ROW-yKkQTXQdHhgnlulQzXN9x:
+    children:
+    - CHART-4-CHART-explore-36-1
+    - CHART-4-CHART-explore-35-1
+    id: ROW-4-ROW-yKkQTXQdHhgnlulQzXN9x
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    type: ROW
+  TAB-3_FWUdBXsaTYd4YFi2nA0:
+    children:
+    - ROW-1-ROW-tAynFSwEKor33ncpURzGQ
+    - ROW-1-ROW-YeTQQMisEvJ34HMVqG8ct
+    - ROW-1-ROW-WnDbD5QC3Fg0nKLqoM1R3
+    - ROW-1-ROW-EwepJMsobi7nBRe2eohtH
+    - ROW-1-ROW-N8cqwAXNDYn7bIASyfwu5
+    - ROW-1-ROW--GH_34Gpq4eitb-6nDCbW
+    - ROW-1-ROW-RRLgC_yNTHoDLkFmdHDmx
+    - ROW-1-ROW-UVrYOKFDNZxN2QVSUtLvZ
+    id: TAB-3_FWUdBXsaTYd4YFi2nA0
+    meta:
+      defaultText: Tab title
+      placeholder: Tab title
+      text: Executive Overview
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    type: TAB
+  TAB-9EwWptyxOBQVHH7HXqagq:
+    children:
+    - ROW-4-ROW-G1ihsajqtMXusT0ZlghaW
+    - ROW-4-ROW-eb8X1OlOxcdpJgSfAKleE
+    - ROW-4-ROW-rek21cQbUaKzno6Eg9IbM
+    - ROW-4-ROW-P8YpznFeRYw9lSisOEcK-
+    - ROW-4-ROW-yKkQTXQdHhgnlulQzXN9x
+    - ROW-4-ROW-r957ipxJu66VM-HEvu3hk
+    id: TAB-9EwWptyxOBQVHH7HXqagq
+    meta:
+      defaultText: Tab title
+      placeholder: Tab title
+      text: Order Operations
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    type: TAB
+  TAB-beuduh_Ruep7s9gU57RoW:
+    children:
+    - ROW-3-ROW-NNMyw3Spumnptyb0Y8_mL
+    - ROW-3-ROW-t0WRvgZ19bypvhiZDv4U9
+    - ROW-3-ROW-7GMVS99v1jLtvy0FkZ-Zo
+    - ROW-3-ROW-P9Tr9NTzB7sTyiZSCLbLU
+    id: TAB-beuduh_Ruep7s9gU57RoW
+    meta:
+      defaultText: Tab title
+      placeholder: Tab title
+      text: Product & Customer
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    type: TAB
+  TAB-tGGK-EXwakbK_7irvnli1:
+    children:
+    - ROW-2-ROW-SVC3FpJvdwttQ-3h37MGR
+    - ROW-2-ROW-vWB6_AawnPTx5-sNhWZnD
+    - ROW-2-ROW-J5BUKI12cbr3Ta1SuhqM_
+    - ROW-2-ROW-OLULaTWqpAOfWoVrxbn2x
+    id: TAB-tGGK-EXwakbK_7irvnli1
+    meta:
+      defaultText: Tab title
+      placeholder: Tab title
+      text: Regional Analytics
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - TABS-BJR_8DQI6MDIt-oGQ_VgV
+    type: TAB
+  TABS-BJR_8DQI6MDIt-oGQ_VgV:
+    children:
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - TAB-tGGK-EXwakbK_7irvnli1
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    id: TABS-BJR_8DQI6MDIt-oGQ_VgV
+    meta: {}
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    type: TABS
+metadata:
+  chart_configuration:
+    '5':
+      id: 5
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 5
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+    '6':
+      id: 6
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 6
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+    '7':
+      id: 7
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 7
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 8
+        - 9
+        - 10
+        - 11
+        - 12
+    '8':
+      id: 8
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 8
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 9
+        - 10
+        - 11
+        - 12
+    '9':
+      id: 9
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 9
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 10
+        - 11
+        - 12
+    '11':
+      id: 11
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 11
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 12
+    '12':
+      id: 12
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-3_FWUdBXsaTYd4YFi2nA0
+          excluded:
+          - 12
+        chartsInScope:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        - 6
+        - 7
+        - 8
+        - 9
+        - 10
+        - 11
+    '13':
+      id: 13
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-tGGK-EXwakbK_7irvnli1
+          excluded:
+          - 13
+        chartsInScope:
+        - 14
+        - 15
+        - 16
+        - 17
+        - 18
+    '14':
+      id: 14
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-tGGK-EXwakbK_7irvnli1
+          excluded:
+          - 14
+        chartsInScope:
+        - 13
+        - 15
+        - 16
+        - 17
+        - 18
+    '15':
+      id: 15
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-tGGK-EXwakbK_7irvnli1
+          excluded:
+          - 15
+        chartsInScope:
+        - 13
+        - 14
+        - 16
+        - 17
+        - 18
+    '16':
+      id: 16
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-tGGK-EXwakbK_7irvnli1
+          excluded:
+          - 16
+        chartsInScope:
+        - 13
+        - 14
+        - 15
+        - 17
+        - 18
+    '17':
+      id: 17
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-tGGK-EXwakbK_7irvnli1
+          excluded:
+          - 17
+        chartsInScope:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 18
+    '18':
+      id: 18
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-tGGK-EXwakbK_7irvnli1
+          excluded:
+          - 18
+        chartsInScope:
+        - 13
+        - 14
+        - 15
+        - 16
+        - 17
+    '23':
+      id: 23
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-beuduh_Ruep7s9gU57RoW
+          excluded:
+          - 23
+        chartsInScope:
+        - 19
+        - 20
+        - 21
+        - 22
+        - 24
+        - 25
+        - 26
+        - 27
+    '24':
+      id: 24
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-beuduh_Ruep7s9gU57RoW
+          excluded:
+          - 24
+        chartsInScope:
+        - 19
+        - 20
+        - 21
+        - 22
+        - 23
+        - 25
+        - 26
+        - 27
+    '25':
+      id: 25
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-beuduh_Ruep7s9gU57RoW
+          excluded:
+          - 25
+        chartsInScope:
+        - 19
+        - 20
+        - 21
+        - 22
+        - 23
+        - 24
+        - 26
+        - 27
+    '26':
+      id: 26
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-beuduh_Ruep7s9gU57RoW
+          excluded:
+          - 26
+        chartsInScope:
+        - 19
+        - 20
+        - 21
+        - 22
+        - 23
+        - 24
+        - 25
+        - 27
+    '27':
+      id: 27
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-beuduh_Ruep7s9gU57RoW
+          excluded:
+          - 27
+        chartsInScope:
+        - 19
+        - 20
+        - 21
+        - 22
+        - 23
+        - 24
+        - 25
+        - 26
+    '33':
+      id: 33
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-9EwWptyxOBQVHH7HXqagq
+          excluded:
+          - 33
+        chartsInScope:
+        - 28
+        - 29
+        - 30
+        - 31
+        - 32
+        - 34
+        - 35
+        - 36
+        - 37
+    '34':
+      id: 34
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-9EwWptyxOBQVHH7HXqagq
+          excluded:
+          - 34
+        chartsInScope:
+        - 28
+        - 29
+        - 30
+        - 31
+        - 32
+        - 33
+        - 35
+        - 36
+        - 37
+    '35':
+      id: 35
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-9EwWptyxOBQVHH7HXqagq
+          excluded:
+          - 35
+        chartsInScope:
+        - 28
+        - 29
+        - 30
+        - 31
+        - 32
+        - 33
+        - 34
+        - 36
+        - 37
+    '36':
+      id: 36
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-9EwWptyxOBQVHH7HXqagq
+          excluded:
+          - 36
+        chartsInScope:
+        - 28
+        - 29
+        - 30
+        - 31
+        - 32
+        - 33
+        - 34
+        - 35
+        - 37
+    '37':
+      id: 37
+      crossFilters:
+        scope:
+          rootPath:
+          - TAB-9EwWptyxOBQVHH7HXqagq
+          excluded:
+          - 37
+        chartsInScope:
+        - 28
+        - 29
+        - 30
+        - 31
+        - 32
+        - 33
+        - 34
+        - 35
+        - 36
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    chartsInScope:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 11
+    - 12
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+  native_filter_configuration:
+  - name: Period
+    filterType: filter_time
+    description: Order creation date
+    type: NATIVE_FILTER
+    defaultValueQueriesData: null
+    requiredFirst: {}
+    controlValues:
+      enableEmptyFilter: false
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 11
+      - 12
+      - 7
+    id: NATIVE_FILTER-849bd3af-3820-4df1-a290-68a5fe446767
+    chartsInScope:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 8
+    - 9
+    - 10
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+    tabsInScope:
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - TAB-tGGK-EXwakbK_7irvnli1
+  - id: NATIVE_FILTER-ebf8f583-a649-40bd-a52e-589b0479aa21
+    type: NATIVE_FILTER
+    name: City
+    filterType: filter_select
+    description: ''
+    targets:
+    - column:
+        name: city_name
+      datasetUuid: 003c4480-cb5a-4d69-aea9-4a756daa9264
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 11
+      - 12
+    controlValues:
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      creatable: false
+      multiSelect: true
+      searchAllOptions: false
+      inverseSelection: false
+      sortAscending: true
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    cascadeParentIds: []
+    sortMetric: null
+    chartsInScope:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+    - 10
+    - 13
+    - 14
+    - 15
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 22
+    - 23
+    - 24
+    - 25
+    - 26
+    - 27
+    - 28
+    - 29
+    - 30
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+    tabsInScope:
+    - TAB-3_FWUdBXsaTYd4YFi2nA0
+    - TAB-9EwWptyxOBQVHH7HXqagq
+    - TAB-beuduh_Ruep7s9gU57RoW
+    - TAB-tGGK-EXwakbK_7irvnli1
+  chart_customization_config: []
+  color_scheme: ''
+  refresh_frequency: 0
+  expanded_slices: {}
+  label_colors:
+    "\u0417\u0430\u0432\u0435\u0440\u0448\u0451\u043D": '#6BCBA8'
+    "\u041E\u0442\u043C\u0435\u043D\u0451\u043D": '#E06C75'
+    "\u0412 \u043E\u0431\u0440\u0430\u0431\u043E\u0442\u043A\u0435": '#E5C07B'
+    "\u041E\u043F\u043B\u0430\u0447\u0435\u043D": '#61AFEF'
+    Black Friday: '#29A2BD'
+    Regular Days: '#718096'
+    1 month ago: '#D5A74E'
+    1 year ago: '#29A2BD'
+  timed_refresh_immune_slices: []
+  cross_filters_enabled: false
+  default_filters: '{}'
+  show_chart_timestamps: false
+  color_scheme_domain: []
+  shared_label_colors:
+  - Black Friday
+  - Regular Days
+  - gmv
+  - orders
+  map_label_colors:
+    orders: '#41ED86'
+    gmv: '#1FA8C9'
+    orders_per_day: '#1FA8C9'
+    cancellation_rate: '#6BD3B3'
+theme_uuid: null
+version: 1.0.0
