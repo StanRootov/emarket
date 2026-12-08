@@ -20,8 +20,12 @@ Transactional Outbox публикует бизнес-события заказо
 созданы 37 графиков и пять дашбордов. Конфигурация BI хранится
 в Git и автоматически импортируется при инициализации Superset.
 
-В оставшуюся часть MVP входят оркестрация Airflow, мониторинг
-и сквозное интеграционное тестирование.
+Airflow запускает обновление DWH каждые 15 минут. Проверены
+автоматические запуски, повторное выполнение после ошибки
+и доставка изменений от PostgreSQL до Superset.
+
+Оставшиеся задачи MVP — мониторинг и проверка полного
+развёртывания платформы из пустых volumes.
 
 ## Стек
 
@@ -33,9 +37,9 @@ Transactional Outbox публикует бизнес-события заказо
 | Python 3.13, PyArrow, boto3 | Raw Writer: пакетная запись Parquet в MinIO |
 | MinIO | Raw Storage |
 | Greenplum 6.27.1, PXF | SQL DWH, чтение Parquet |
-| dbt | SQL-модели, зависимости, тесты данных |
+| dbt 1.8.2, dbt-greenplum 1.8.2 | SQL-модели, зависимости, тесты данных |
 | Apache Superset 6.1.0 | BI, семантический слой, визуализация данных |
-| Apache Airflow | Оркестрация dbt (в плане MVP) |
+| Apache Airflow 3.4.0 | Оркестрация обновления DWH, расписание, retries |
 
 ## Данные
 
@@ -70,7 +74,17 @@ Transactional Outbox публикует бизнес-события заказо
 
 Raw Writer получает новые CDC-события и подтверждает Kafka offsets после успешной записи и проверки объектов. dbt пересчитывает модели целиком при каждом build. Инкрементальная материализация dbt отложена до этапа после MVP.
 
-На контрольном наборе v2 реализованы 40 моделей (9 views, 31 table) и 438 data tests. Полный набор тестов пройден. Состав витрин и определения метрик описаны в [BI design](docs/dwh/bi-design.md). Сквозная проверка новых изменений от OLTP до BI предстоит.
+На контрольном наборе v2 реализованы 40 моделей (9 views,
+31 table) и 438 data tests. Полный набор тестов пройден.
+
+Обновление DWH выполняется через Airflow каждые 15 минут.
+Сквозной тест создания заказа и изменения его статуса
+подтвердил корректность доставки CDC, пересчёта витрин
+и отображения новых данных в Superset.
+
+- [Физический дизайн DWH](docs/dwh/physical-design.md)
+- [BI design](docs/dwh/bi-design.md)
+- [Интеграционное тестирование](docs/testing/end-to-end.md)
 
 Подробнее: [физический дизайн DWH](docs/dwh/physical-design.md).
 
@@ -158,6 +172,25 @@ curl http://localhost:8088/health
 
 Подробнее: [Superset](superset/README.md).
 
+### Запуск Airflow
+
+Задать `AIRFLOW_DB_PASSWORD` в `.env`. Для локального стенда
+можно использовать пароль, сгенерированный через `openssl rand -hex 24`.
+
+После первоначальной сборки DWH:
+
+```bash
+docker compose --profile orchestration up -d --build airflow
+```
+
+Интерфейс доступен по адресу http://localhost:8080.
+Активировать DAG `emarket_dwh_refresh`.
+
+После активации DAG выполняется каждые 15 минут.
+Ручной запуск dbt одновременно с выполнением DAG не допускается.
+
+Подробнее: [Airflow](airflow/README.md).
+
 ### Подключения с хоста
 
 | Сервис | Адрес |
@@ -169,16 +202,20 @@ curl http://localhost:8088/health
 | MinIO S3 API | `http://localhost:9000` |
 | MinIO Console | `http://localhost:9001` |
 | Superset | `http://localhost:8088` |
-
-Конфигурация предназначена для локального стенда. Порты опубликованы без ограничения на loopback в Compose; не открывать стенд в недоверенную сеть.
+| Airflow | `http://localhost:8080` |
 
 ### Остановка
 
 ```bash
-docker compose stop
+docker compose --profile "*" stop
 ```
 
-`docker compose down` удаляет контейнеры и сеть, но сохраняет named volumes. `docker compose down -v` удаляет также данные PostgreSQL, Kafka (включая offsets и конфигурацию Connect), MinIO и Greenplum. Использовать только для намеренного полного сброса стенда.
+`docker compose --profile "*" down` удаляет контейнеры и сеть,
+но сохраняет named volumes.
+
+Команда `docker compose --profile "*" down -v` удаляет также
+данные сервисов, включая метаданные Airflow и Superset.
+Использовать только для намеренного полного сброса стенда.
 
 ## Структура репозитория
 
@@ -190,6 +227,7 @@ greenplum/    bootstrap DWH, PXF и external tables
 dbt/          SQL-модели, макросы и data tests
 docs/         архитектура, модели данных и спецификация генератора
 superset/      BI-конфигурация, экспортированные assets и bootstrap
+airflow/       оркестрация DWH, DAG и окружение выполнения dbt
 compose.yaml  локальный стенд
 ```
 
@@ -201,3 +239,5 @@ compose.yaml  локальный стенд
 - [Спецификация синтетических данных](docs/data/synthetic-data-design.md)
 - [BI design](docs/dwh/bi-design.md)
 - [Superset](superset/README.md)
+- [Airflow](airflow/README.md)
+- [Интеграционное тестирование](docs/testing/end-to-end.md)

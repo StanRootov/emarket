@@ -1,3 +1,4 @@
 **
 !dbt/
+dbt/**
 !dbt/requirements.txt
