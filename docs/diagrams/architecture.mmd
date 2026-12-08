@@ -1,27 +1,53 @@
 flowchart LR
-    PG[PostgreSQL OLTP
-source of truth] --> CDC[CDC]
-    PG --> OUTBOX[Outbox]
-    CDC --> KAFKA[Kafka]
-    OUTBOX --> KAFKA
-    KAFKA --> RAW[Raw / Landing
-Parquet in S3/MinIO]
-    RAW --> STG[Staging
-typing / dedup / normalize / quarantine]
-    STG --> CORE[Atomic Core / Integration]
-    CORE --> MARTS[Dimensional Marts
-Kimball fact constellation]
-    MARTS --> BI[Semantic layer / BI]
-    AIRFLOW[Airflow] -. orchestrates .-> RAW
-    AIRFLOW -. orchestrates .-> STG
-    AIRFLOW -. orchestrates .-> CORE
-    AIRFLOW -. orchestrates .-> MARTS
-    SPARK[Spark] -. processing .-> STG
-    SPARK -. processing .-> CORE
-    PII[Restricted PII zone]:::restricted
-    PG -. PII only when needed .-> PII
-    REDIS[Redis
-cache / temporary state] -. operational only .-> PG
-    DWH[DWH SQL engine
-Greenplum is a candidate] -. physical implementation .-> CORE
-    classDef restricted fill:#f8cecc,stroke:#b85450,color:#000;
+    PG["PostgreSQL 16"]
+
+    subgraph Connect["Kafka Connect / Debezium 3.6.3"]
+        CDC["DWH CDC"]
+        OUTBOX["Outbox Event Router"]
+    end
+
+    subgraph Kafka["Kafka 4.3.1"]
+        CT["emarket_dwh.*"]
+        ET["emarket.events.orders.v1"]
+    end
+
+    RW["Python Raw Writer"]
+    MINIO["MinIO / Parquet"]
+
+    subgraph GP["Greenplum 6.27.1"]
+        RAW["PXF / raw_ext"]
+        STG["Staging"]
+        EVENTS["Intermediate Events"]
+        CURRENT["Intermediate Current"]
+        CORE["Core"]
+        MARTS["Marts"]
+
+        RAW --> STG --> EVENTS --> CURRENT --> CORE --> MARTS
+    end
+
+    subgraph ORCH["Airflow 3.4.0"]
+        AF["LocalExecutor / Scheduler"]
+        DBT["dbt 1.8.2 / venv"]
+        AF -->|"every 15 min"| DBT
+    end
+
+    AFDB[("Airflow metadata DB")]
+    BIDB[("Superset metadata DB")]
+    BI["Apache Superset 6.1.0"]
+
+    PG -->|"WAL / business tables"| CDC
+    PG -->|"Transactional Outbox"| OUTBOX
+    CDC --> CT
+    OUTBOX --> ET
+
+    CT --> RW --> MINIO --> RAW
+
+    AF --- AFDB
+    DBT -.->|"build / data tests"| STG
+    DBT -.-> EVENTS
+    DBT -.-> CURRENT
+    DBT -.-> CORE
+    DBT -.-> MARTS
+
+    MARTS -->|"bi_reader"| BI
+    BI --- BIDB

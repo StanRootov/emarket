@@ -1,81 +1,351 @@
 # Kafka, Kafka Connect и Debezium
 
-Этот раздел описывает ручной запуск и проверку потока бизнес-событий заказов:
+Kafka используется для доставки бизнес-событий заказов и изменений операционных таблиц PostgreSQL в аналитический контур.
+
+## Конфигурация
+
+| Компонент | Значение |
+| --- | --- |
+| Kafka | 4.3.1 |
+| Debezium | 3.6.3.Final |
+| Kafka deployment | KRaft, single broker/controller |
+| Logical decoding plugin | pgoutput |
+| Default partitions | 3 |
+| Replication factor | 1 |
+| Kafka Connect group | emarket-connect |
+
+Адреса подключения:
+
+| Компонент | Внутри Docker Compose | С хоста |
+| --- | --- | --- |
+| Kafka | `kafka:29092` | `localhost:9092` |
+| Kafka Connect REST | `http://connect:8083` | `http://localhost:8083` |
+| PostgreSQL | `postgres:5432` | `localhost:5435` |
+
+## Структура
 
 ```text
-План:
-
-1. Вот PostgreSQL.
-2. Вот Outbox.
-3. Вот replication slot.
-4. Вот Debezium task.
-5. Вот Kafka topic.
-6. Создаю заказ.
-7. Вот событие.
-8. Меняю статус.
-9. Вот второе событие.
-10. Одинаковый key → одна partition → порядок сохранён.
-
+kafka/
+├── README.md
+├── connect/
+│   ├── dwh-cdc.json
+│   └── order-outbox.json
+└── scripts/
+    └── register_connectors.py
 ```
 
-## 1. Запуск инфраструктуры
+Конфигурации коннекторов хранятся в Git. Параметры подключения к PostgreSQL подставляются из переменных окружения при регистрации.
 
-Из корня проекта:
-
-```bash
-docker compose up -d
-```
-
-Проверить состояние:
-
-```bash
-docker compose ps
-```
-
-## 2. Проверка Kafka Connect
-
-Проверить REST API:
-
-```bash
-curl -s http://localhost:8083/
-```
-
-Пример ответа:
-
-```json
-{
-  "version": "4.3.0",
-  "kafka_cluster_id": "..."
-}
-```
-
-Проверить зарегистрированные connector-ы:
-
-```bash
-curl -s http://localhost:8083/connectors
-```
-
-До регистрации Outbox connector ожидается:
-
-```json
-[]
-```
-
-Проверить наличие PostgreSQL Debezium plugin:
-
-```bash
-curl -s http://localhost:8083/connector-plugins
-```
-
-В списке должен присутствовать:
+## Потоки данных
 
 ```text
-io.debezium.connector.postgresql.PostgresConnector
+PostgreSQL
+    |
+    |-- outbox.tb_order_events
+    |       -> Debezium Outbox Event Router
+    |       -> emarket.events.orders.v1
+    |
+    `-- business tables
+            -> Debezium CDC
+            -> emarket_dwh.*
+            -> Raw Writer
+            -> MinIO
 ```
 
-## 3. Проверка PostgreSQL logical replication
+Потоки используют отдельные коннекторы, replication slots и publications.
 
-Подключиться к PostgreSQL и выполнить:
+| Параметр | Outbox | DWH CDC |
+| --- | --- | --- |
+| Connector | `emarket-order-outbox` | `emarket-dwh-cdc` |
+| Slot | `emarket_outbox_slot` | `emarket_dwh_slot` |
+| Publication | `emarket_outbox_publication` | `emarket_dwh_publication` |
+| Snapshot mode | `no_data` | `initial` |
+| Topic prefix | `emarket_outbox` | `emarket_dwh` |
+| Tasks max | 1 | 1 |
+
+Outbox-топик не используется в качестве источника DWH.
+
+## Transactional Outbox
+
+Процедура `sales.create_order` в рамках одной PostgreSQL-транзакции выполняет:
+
+- создание заказа в `sales.tb_orders`;
+- запись начального статуса в `sales.tb_order_status_history`;
+- запись события `order.created` в `outbox.tb_order_events`.
+
+Процедура `sales.change_order_status` обновляет статус заказа, добавляет запись истории и событие `order.status_changed` в рамках той же транзакции.
+
+При rollback бизнес-операции соответствующая Outbox-запись также откатывается.
+
+После commit Debezium читает изменения Outbox из WAL. Outbox Event Router преобразует CDC-запись в бизнес-событие Kafka.
+
+### Формат сообщения
+
+| Поле Outbox | Назначение в Kafka |
+| --- | --- |
+| `id` | Header `id` |
+| `order_id` | Message key |
+| `event_type` | Header `event_type` |
+| `payload` | Message value |
+
+Параметр `table.expand.json.payload=true` позволяет публиковать payload как JSON-объект.
+
+Все события маршрутизируются в топик:
+
+```text
+emarket.events.orders.v1
+```
+
+Режим `snapshot.mode=no_data` исключает публикацию существующих строк Outbox при первоначальном snapshot. После инициализации коннектор читает изменения из WAL.
+
+### Порядок событий
+
+`order_id` используется как Kafka key. При неизменном количестве партиций и способе partitioning события одного заказа направляются в одну партицию.
+
+Kafka сохраняет порядок записей внутри партиции. Глобальный порядок между партициями не гарантируется.
+
+Уникальный идентификатор Outbox-события позволяет потребителям реализовать дедупликацию.
+
+## DWH CDC
+
+Коннектор `emarket-dwh-cdc` передаёт изменения бизнес-таблиц в отдельные Kafka topics.
+
+| PostgreSQL | Kafka topic |
+| --- | --- |
+| `sales.tb_orders` | `emarket_dwh.sales.tb_orders` |
+| `sales.tb_order_items` | `emarket_dwh.sales.tb_order_items` |
+| `sales.tb_order_status_history` | `emarket_dwh.sales.tb_order_status_history` |
+| `customer.tb_customers` | `emarket_dwh.customer.tb_customers` |
+| `catalog.tb_products` | `emarket_dwh.catalog.tb_products` |
+| `catalog.tb_categories` | `emarket_dwh.catalog.tb_categories` |
+| `sales.tb_payment_types` | `emarket_dwh.sales.tb_payment_types` |
+| `sales.tb_delivery_types` | `emarket_dwh.sales.tb_delivery_types` |
+| `general.tb_cities` | `emarket_dwh.general.tb_cities` |
+
+Raw Writer подписан на эти девять топиков.
+
+Таблица `cdc_control.debezium_signal` включена в `table.include.list` для управления incremental snapshot. Raw Writer на неё не подписан.
+
+### Формат CDC-событий
+
+В отличие от Outbox Event Router, аналитический коннектор сохраняет стандартную структуру Debezium CDC envelope.
+
+Основные поля:
+
+| Поле | Назначение |
+| --- | --- |
+| `before` | Состояние строки до изменения |
+| `after` | Состояние строки после изменения |
+| `source` | Метаданные источника |
+| `op` | Тип операции |
+| `ts_ms` | Время обработки события Debezium |
+
+Доступность значений `before` зависит от операции и настроек replica identity PostgreSQL.
+
+| Operation | Назначение |
+| --- | --- |
+| `r` | Snapshot read |
+| `c` | INSERT |
+| `u` | UPDATE |
+| `d` | DELETE |
+
+После DELETE также могут поступать tombstone records с NULL value.
+
+Kafka key и value сериализуются через JsonConverter с отключёнными schemas. Decimal-значения передаются в строковом представлении (`decimal.handling.mode=string`).
+
+### Snapshot
+
+При первом запуске без сохранённого source offset коннектор выполняет initial snapshot, после чего переходит к чтению изменений из WAL.
+
+Для выполнения ad hoc incremental snapshot настроены:
+
+```text
+signal.data.collection=cdc_control.debezium_signal
+incremental.snapshot.chunk.size=1000
+```
+
+Сигнальная таблица создаётся скриптом `postgres/init/06_create_debezium_signal.sql`.
+
+Состояние `RUNNING` коннектора и его task не означает, что initial snapshot завершён. Завершение snapshot необходимо контролировать отдельно по логам Debezium и состоянию доставки данных.
+
+### PII
+
+Из CDC-потока таблицы `customer.tb_customers` исключены:
+
+- `last_name`;
+- `first_name`;
+- `middle_name`;
+- `birth_date`;
+- `email`;
+- `phone`.
+
+Таблицы адресов клиентов и адресов доставки не входят в аналитический CDC-поток.
+
+## Запуск
+
+Из корня проекта заполнить `.env` на основе `docs/.env.example`.
+
+Для запуска Kafka, PostgreSQL, Kafka Connect и регистрации коннекторов:
+
+```bash
+docker compose up -d connect-init
+```
+
+Зависимые сервисы запускаются согласно `depends_on` в Compose.
+
+Для запуска аналитической доставки до MinIO:
+
+```bash
+docker compose up -d raw-writer
+```
+
+Проверка состояния:
+
+```bash
+docker compose ps -a
+
+docker compose logs --tail=80 connect-init
+docker compose logs --tail=100 connect
+```
+
+`connect-init` является одноразовым init-сервисом. Состояние `Exited (0)` означает успешное завершение скрипта регистрации.
+
+Raw Writer запускается после успешного завершения `connect-init` и `minio-init`.
+
+## Регистрация коннекторов
+
+Регистрация выполняется скриптом `kafka/scripts/register_connectors.py`.
+
+Скрипт:
+
+1. Ожидает доступности Kafka Connect REST API.
+2. Загружает JSON-конфигурации из `kafka/connect/`.
+3. Подставляет переменные окружения.
+4. Проверяет наличие коннектора.
+5. Создаёт отсутствующий коннектор через POST или обновляет существующий через PUT.
+6. Проверяет состояние коннектора и всех его tasks.
+
+При регистрации используются:
+
+```text
+POST /connectors
+PUT /connectors/{name}/config
+GET /connectors/{name}/status
+```
+
+Регистрация завершается ошибкой, если Kafka Connect недоступен, конфигурация некорректна, коннектор или его task переходит в FAILED либо не достигает состояния RUNNING за установленное время.
+
+После изменения JSON-конфигураций повторно выполнить:
+
+```bash
+docker compose run --rm connect-init
+```
+
+## Проверка Kafka Connect
+
+Доступность REST API:
+
+```bash
+curl -fsS http://localhost:8083/
+```
+
+Список зарегистрированных коннекторов:
+
+```bash
+curl -fsS http://localhost:8083/connectors \
+    | python3 -m json.tool
+```
+
+Ожидаются:
+
+```text
+emarket-order-outbox
+emarket-dwh-cdc
+```
+
+Проверка наличия PostgreSQL connector plugin:
+
+```bash
+curl -fsS http://localhost:8083/connector-plugins \
+    | python3 -m json.tool
+```
+
+Проверка состояния обоих коннекторов:
+
+```bash
+for connector in emarket-order-outbox emarket-dwh-cdc; do
+    echo "=== ${connector} ==="
+
+    curl -fsS \
+        "http://localhost:8083/connectors/${connector}/status" \
+        | python3 -m json.tool
+done
+```
+
+Ожидаемое состояние:
+
+```text
+connector: RUNNING
+task 0: RUNNING
+```
+
+Состояние connector RUNNING само по себе не гарантирует работоспособность его task.
+
+При состоянии FAILED поле `trace` содержит описание ошибки.
+
+## Kafka topics
+
+Список топиков:
+
+```bash
+docker compose exec kafka \
+    /opt/kafka/bin/kafka-topics.sh \
+    --bootstrap-server kafka:29092 \
+    --list
+```
+
+Параметры топиков:
+
+```bash
+docker compose exec kafka \
+    /opt/kafka/bin/kafka-topics.sh \
+    --bootstrap-server kafka:29092 \
+    --describe
+```
+
+Проверка Outbox-топика:
+
+```bash
+docker compose exec kafka \
+    /opt/kafka/bin/kafka-topics.sh \
+    --bootstrap-server kafka:29092 \
+    --describe \
+    --topic emarket.events.orders.v1
+```
+
+Для бизнес-топиков текущего стенда ожидаются:
+
+```text
+PartitionCount: 3
+ReplicationFactor: 1
+```
+
+Количество партиций существующего топика не изменяется автоматически при изменении `KAFKA_NUM_PARTITIONS` в Compose.
+
+### Внутренние топики
+
+| Topic | Назначение |
+| --- | --- |
+| `__consumer_offsets` | Kafka consumer group offsets |
+| `emarket.connect.configs` | Конфигурации коннекторов |
+| `emarket.connect.offsets` | Source offsets Kafka Connect |
+| `emarket.connect.statuses` | Состояния коннекторов и tasks |
+
+Source offsets Kafka Connect и offsets группы Raw Writer относятся к разным этапам доставки.
+
+## PostgreSQL logical replication
+
+Проверка параметров PostgreSQL:
 
 ```sql
 SHOW wal_level;
@@ -83,261 +353,65 @@ SHOW max_replication_slots;
 SHOW max_wal_senders;
 ```
 
-Ожидается:
+Для работы Debezium используется `wal_level=logical`. Количество replication slots и WAL senders должно быть достаточным для обоих коннекторов.
 
-```text
-wal_level = logical
-max_replication_slots >= 1
-max_wal_senders >= 1
-```
-
-В текущем стенде:
-
-```text
-max_replication_slots = 10
-max_wal_senders = 10
-```
-
-До первого запуска Debezium можно проверить отсутствие replication slot:
+### Replication slots
 
 ```sql
 SELECT
     slot_name,
     plugin,
-    active
-FROM pg_replication_slots;
-```
-
-Также можно проверить publications:
-
-```sql
-SELECT
-    pubname,
-    puballtables
-FROM pg_publication;
-```
-
-Replication slot и publication выполняют разные задачи:
-
-- publication определяет, изменения каких таблиц доступны logical replication;
-- replication slot хранит позицию чтения WAL и не позволяет PostgreSQL удалить ещё необходимые WAL-записи;
-- Kafka Connect offset хранит позицию, до которой Debezium уже обработал источник.
-
-## 4. Создание Kafka topic
-
-Бизнес-события заказов публикуются в:
-
-```text
-emarket.events.orders.v1
-```
-
-Создать topic:
-
-```bash
-docker compose exec kafka \
-  /opt/kafka/bin/kafka-topics.sh \
-  --bootstrap-server kafka:29092 \
-  --create \
-  --if-not-exists \
-  --topic emarket.events.orders.v1 \
-  --partitions 3 \
-  --replication-factor 1
-```
-
-Пояснение параметров:
-
-- `--bootstrap-server kafka:29092` — внутренний адрес Kafka внутри Docker Compose;
-- `--topic` — имя topic;
-- `--partitions 3` — topic состоит из трёх partitions;
-- `--replication-factor 1` — для локального одноброкерного стенда используется одна replica;
-- `--if-not-exists` — повторный запуск команды не завершится ошибкой, если topic уже существует.
-
-Проверить topic:
-
-```bash
-docker compose exec kafka \
-  /opt/kafka/bin/kafka-topics.sh \
-  --bootstrap-server kafka:29092 \
-  --describe \
-  --topic emarket.events.orders.v1
-```
-
-Ожидается:
-
-```text
-PartitionCount: 3
-ReplicationFactor: 1
-```
-
-## 5. Загрузка переменных из `.env`
-
-Connector должен подключаться к PostgreSQL, поэтому перед его регистрацией загружаются переменные из `.env`:
-
-```bash
-set -a
-source .env
-set +a
-```
-
-## 6. Регистрация Debezium Outbox connector
-
-Если connector с именем emarket-order-outbox уже существует,
-повторный POST вернёт ошибку 409 Conflict.
-
-Для повторной регистрации connector можно удалить:
-
-curl -X DELETE \
-  http://localhost:8083/connectors/emarket-order-outbox
-
-Connector регистрируется вручную через Kafka Connect REST API:
-
-```bash
-curl -sS -X POST \
-  http://localhost:8083/connectors \
-  -H 'Content-Type: application/json' \
-  --data-binary @- <<EOF | python3 -m json.tool
-{
-  "name": "emarket-order-outbox",
-  "config": {
-    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
-
-    "database.hostname": "postgres",
-    "database.port": "5432",
-    "database.user": "${POSTGRES_USER}",
-    "database.password": "${POSTGRES_PASSWORD}",
-    "database.dbname": "${POSTGRES_DB}",
-
-    "topic.prefix": "emarket_outbox",
-
-    "plugin.name": "pgoutput",
-    "slot.name": "emarket_outbox_slot",
-    "publication.name": "emarket_outbox_publication",
-    "publication.autocreate.mode": "filtered",
-
-    "table.include.list": "outbox.tb_order_events",
-    "snapshot.mode": "no_data",
-
-    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "key.converter.schemas.enable": "false",
-    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
-    "value.converter.schemas.enable": "false",
-
-    "transforms": "outbox",
-    "transforms.outbox.type": "io.debezium.transforms.outbox.EventRouter",
-
-    "transforms.outbox.table.field.event.id": "id",
-    "transforms.outbox.table.field.event.key": "order_id",
-    "transforms.outbox.table.field.event.payload": "payload",
-    "transforms.outbox.table.expand.json.payload": "true",
-
-    "transforms.outbox.table.fields.additional.placement": "event_type:header:event_type",
-
-    "transforms.outbox.route.by.field": "event_type",
-    "transforms.outbox.route.topic.regex": "^.*$",
-    "transforms.outbox.route.topic.replacement": "emarket.events.orders.v1"
-  }
-}
-EOF
-```
-
-### Основные параметры connector
-
-`database.*` — параметры подключения Debezium к PostgreSQL. Внутри Docker используется hostname `postgres`, а не `localhost`.
-
-`plugin.name=pgoutput` — используется встроенный PostgreSQL logical decoding plugin `pgoutput`.
-
-`slot.name=emarket_outbox_slot` — имя logical replication slot, через который Debezium читает WAL.
-
-`publication.name=emarket_outbox_publication` — имя PostgreSQL publication.
-
-`publication.autocreate.mode=filtered` — Debezium создаёт publication на основе таблиц, указанных в `table.include.list`.
-
-`table.include.list=outbox.tb_order_events` — connector читает только Outbox-таблицу.
-
-`snapshot.mode=no_data` — при первом запуске существующие строки Outbox не копируются в Kafka. Connector начинает читать новые изменения через logical replication.
-
-`JsonConverter` — Kafka key и value сериализуются в JSON без дополнительного Kafka Connect schema envelope.
-
-### Настройки Outbox Event Router
-
-```text
-outbox.tb_order_events.id
-        ↓
-Kafka header id
-
-outbox.tb_order_events.order_id
-        ↓
-Kafka key
-
-outbox.tb_order_events.event_type
-        ↓
-Kafka header event_type
-
-outbox.tb_order_events.payload
-        ↓
-Kafka value
-```
-
-`table.expand.json.payload=true` публикует PostgreSQL `jsonb` как JSON-объект, а не как строку с экранированным JSON.
-
-Все Outbox-события маршрутизируются в:
-
-```text
-emarket.events.orders.v1
-```
-
-## 7. Проверка состояния connector
-
-```bash
-curl -s \
-  http://localhost:8083/connectors/emarket-order-outbox/status \
-  | python3 -m json.tool
-```
-
-Ожидается:
-
-```text
-connector state = RUNNING
-task 0 state    = RUNNING
-```
-
-Важно проверять именно task.
-
-Состояние connector `RUNNING` само по себе не гарантирует, что его task работает.
-
-Если task находится в `FAILED`, поле `trace` содержит stack trace с причиной ошибки.
-
-## 8. Проверка replication slot
-
-После успешного запуска connector:
-
-```sql
-SELECT
-    slot_name,
-    plugin,
+    slot_type,
     active,
     restart_lsn,
     confirmed_flush_lsn
-FROM pg_replication_slots;
+FROM pg_replication_slots
+ORDER BY slot_name;
 ```
 
-Ожидается:
+Ожидаются два logical replication slots:
 
 ```text
-slot_name = emarket_outbox_slot
-plugin    = pgoutput
-active    = true
+emarket_dwh_slot
+emarket_outbox_slot
 ```
 
-`active=true` означает, что Debezium сейчас подключён к replication slot.
+Для работающих коннекторов ожидаются `plugin=pgoutput` и `active=true`.
 
-`restart_lsn` — наиболее старая позиция WAL, которая ещё может требоваться slot.
+`restart_lsn` определяет наиболее старую позицию WAL, которая ещё может требоваться replication slot.
 
-`confirmed_flush_lsn` — позиция, обработку которой logical consumer уже подтвердил.
+`confirmed_flush_lsn` — позиция WAL, обработку которой logical consumer подтвердил.
 
-Если Debezium долго не работает, replication slot может удерживать WAL и увеличивать использование диска. В production это обязательно мониторится.
+### WAL retention
 
-## 9. Проверка publication
+При остановке logical consumer replication slot может продолжать удерживать WAL.
+
+```sql
+SELECT
+    slot_name,
+    active,
+    restart_lsn,
+    confirmed_flush_lsn,
+    pg_wal_lsn_diff(
+        pg_current_wal_lsn(),
+        restart_lsn
+    ) AS retained_wal_bytes,
+    pg_size_pretty(
+        pg_wal_lsn_diff(
+            pg_current_wal_lsn(),
+            restart_lsn
+        )::bigint
+    ) AS retained_wal
+FROM pg_replication_slots
+WHERE slot_type = 'logical'
+ORDER BY slot_name;
+```
+
+Запрос показывает расстояние между текущей позицией WAL и `restart_lsn`. Значение используется для оценки удерживаемого WAL, но не является точным измерением дискового пространства, занятого конкретным replication slot.
+
+При длительной недоступности Debezium необходимо контролировать размер `pg_wal` и состояние slots.
+
+### Publications
 
 ```sql
 SELECT
@@ -345,228 +419,171 @@ SELECT
     schemaname,
     tablename
 FROM pg_publication_tables
-WHERE pubname = 'emarket_outbox_publication';
+WHERE pubname IN (
+    'emarket_outbox_publication',
+    'emarket_dwh_publication'
+)
+ORDER BY
+    pubname,
+    schemaname,
+    tablename;
 ```
 
-Ожидаемая таблица:
+Outbox publication содержит `outbox.tb_order_events`.
 
-```text
-outbox.tb_order_events
-```
+DWH publication содержит девять бизнес-таблиц и `cdc_control.debezium_signal`.
 
-## 10. Запуск Kafka consumer
+Publication определяет состав таблиц logical replication. Replication slot хранит состояние чтения WAL. Kafka Connect source offset используется для возобновления обработки источника.
+
+## Проверка доставки событий
+
+### Outbox consumer
 
 В отдельном терминале:
 
 ```bash
 docker compose exec kafka \
-  /opt/kafka/bin/kafka-console-consumer.sh \
-  --bootstrap-server kafka:29092 \
-  --topic emarket.events.orders.v1 \
-  --from-beginning \
-  --property print.partition=true \
-  --property print.offset=true \
-  --property print.timestamp=true \
-  --property print.key=true \
-  --property print.headers=true
+    /opt/kafka/bin/kafka-console-consumer.sh \
+    --bootstrap-server kafka:29092 \
+    --topic emarket.events.orders.v1 \
+    --from-beginning \
+    --property print.partition=true \
+    --property print.offset=true \
+    --property print.timestamp=true \
+    --property print.key=true \
+    --property print.headers=true
 ```
 
-Параметры вывода позволяют видеть Kafka record timestamp, partition, offset, headers, key и value.
+Consumer выводит partition, offset, timestamp, headers, key и value.
 
-`--from-beginning` читает сообщения начиная с самого раннего доступного offset для нового console consumer.
+Без `--from-beginning` новый console consumer начинает чтение с конца топика.
 
-## 11. Генерация тестовых заказов
+### Создание тестовых заказов
 
-В другом терминале:
+В репозитории сохранён диагностический скрипт `postgres/queries/generate_orders.sql`.
 
 ```bash
 docker compose exec -T postgres sh -c \
-'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-< postgres/queries/generate_orders.sql
+    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+    < postgres/queries/generate_orders.sql
 ```
 
-Разбор команды:
+Скрипт создаёт до десяти заказов через `sales.create_order`, используя существующих клиентов, города и способы оплаты и доставки.
 
-- `docker compose exec` запускает команду внутри уже работающего контейнера;
-- `-T` отключает интерактивный TTY, потому что SQL передаётся через stdin;
-- `postgres` - имя сервиса из `compose.yaml`;
-- `sh -c` позволяет выполнить shell-команду внутри контейнера и использовать его переменные окружения;
-- `psql` - CLI-клиент PostgreSQL;
-- `-v ON_ERROR_STOP=1` заставляет `psql` остановиться при первой SQL-ошибке;
-- `< postgres/queries/generate_orders.sql` перенаправляет содержимое локального SQL-файла во вход `psql`.
+Товарные позиции не создаются.
 
-Процедура `sales.create_order` в одной PostgreSQL-транзакции создаёт:
+Скрипт предназначен для проверки Outbox на тестовом стенде. Он изменяет OLTP и влияет на аналитические показатели после обновления DWH.
 
-```text
-sales.tb_orders
-sales.tb_order_status_history
-outbox.tb_order_events
-```
-
-После COMMIT Debezium получает Outbox INSERT через WAL.
-
-## 12. Проверка события `order.created`
-
-Пример сообщения:
-
-```text
-Partition:2
-Offset:8
-...
-id:1da0eefc-a1cc-4a2e-98d9-ad7eac857c4d
-event_type:order.created
-100040
-{"order_id":100040,...}
-```
-
-Здесь:
-
-- `Partition:2` — partition, в которую записано сообщение;
-- `Offset:8` — позиция внутри этой partition;
-- `100040` — Kafka key, полученный из `order_id`;
-- `event_type:order.created` — Kafka header;
-- JSON в конце строки — Kafka value, полученный из `payload`.
-
-Offset уникален только внутри конкретной partition.
-
-## 13. Изменение статуса заказа
-
-Для проверки порядка событий одного заказа:
+### Изменение статуса
 
 ```bash
 docker compose exec -T postgres sh -c \
-'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-< postgres/queries/change_order_status.sql
+    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+    < postgres/queries/change_order_status.sql
 ```
 
-Процедура `sales.change_order_status` в одной транзакции выполняет:
+Скрипт выбирает последний заказ с номером `ORD-TEST-*` в статусе `waiting_for_payment` и переводит его в `paid`.
 
-```text
-UPDATE sales.tb_orders
-INSERT sales.tb_order_status_history
-INSERT outbox.tb_order_events
-```
+В Kafka ожидается событие `order.status_changed` с тем же message key, что и у исходного события `order.created`.
 
-Outbox-событие:
+### Результат проверки ordering
 
-```text
-order.status_changed
-```
+В ходе функциональной проверки получены следующие события одного заказа:
 
-Payload содержит:
+| Event type | Key | Partition | Offset |
+| --- | --- | ---: | ---: |
+| `order.created` | 100040 | 2 | 8 |
+| `order.status_changed` | 100040 | 2 | 9 |
 
-```json
-{
-  "order_id": 100040,
-  "previous_status": "waiting_for_payment",
-  "current_status": "paid",
-  "changed_at": "..."
-}
-```
+Оба события попали в одну партицию. Offset события изменения статуса больше offset события создания заказа.
 
-## 14. Проверка Kafka ordering
+Offsets не обязаны быть последовательными: между событиями одного заказа могут находиться события других заказов.
 
-Для одного заказа были получены:
+Приведённые идентификаторы и offsets относятся к ранее выполненному тесту и не являются ожидаемыми значениями для нового развёртывания.
 
-```text
-order.created
-key       = 100040
-partition = 2
-offset    = 8
-```
+### DWH CDC consumer
 
-и:
-
-```text
-order.status_changed
-key       = 100040
-partition = 2
-offset    = 9
-```
-
-Одинаковый Kafka key приводит события одного заказа в одну partition.
-
-Kafka сохраняет порядок сообщений внутри partition, поэтому:
-
-```text
-offset(order.created) < offset(order.status_changed)
-```
-
-Offsets не обязаны идти подряд. Корректным также был бы вариант `8 → 14`, если между ними в той же partition находятся события других заказов.
-
-## 15. Что происходит при падении Debezium
-
-После исправления конфигурации Debezium продолжил чтение WAL и доставит накопленные события в Kafka.
-
-При этом события, существовавшие до создания slot, не были опубликованы, потому что используется `snapshot.mode=no_data`.
-
-## 16. Просмотр Kafka topics
+Проверка технических событий изменения заказов:
 
 ```bash
 docker compose exec kafka \
-  /opt/kafka/bin/kafka-topics.sh \
-  --bootstrap-server kafka:29092 \
-  --list
+    /opt/kafka/bin/kafka-console-consumer.sh \
+    --bootstrap-server kafka:29092 \
+    --topic emarket_dwh.sales.tb_orders \
+    --property print.partition=true \
+    --property print.offset=true \
+    --property print.key=true
 ```
 
-Ожидаются как минимум:
+Для чтения ранее записанной истории добавить `--from-beginning`.
 
-```text
-__consumer_offsets
-emarket.connect.configs
-emarket.connect.offsets
-emarket.connect.statuses
-emarket.events.orders.v1
-```
+Сквозной сценарий с созданием заказа, добавлением товарной позиции, изменением статусов и проверкой DWH описан в [протоколе интеграционного тестирования](../docs/testing/end-to-end.md).
 
-`emarket.connect.*` — internal topics Kafka Connect для configurations, source offsets и statuses.
+## Consumer lag
 
-## 17. Остановка стенда
+Raw Writer использует consumer group `emarket-raw-writer-v1`.
 
-Остановить и удалить контейнеры:
+Проверка offsets:
 
 ```bash
-docker compose down
+docker compose exec kafka \
+    /opt/kafka/bin/kafka-consumer-groups.sh \
+    --bootstrap-server kafka:29092 \
+    --group emarket-raw-writer-v1 \
+    --describe
 ```
 
-Удалить контейнеры и named volumes:
+| Поле | Назначение |
+| --- | --- |
+| CURRENT-OFFSET | Подтверждённая позиция consumer group |
+| LOG-END-OFFSET | Конечная позиция журнала партиции |
+| LAG | Разница между конечным и подтверждённым offset |
+
+При остановке Raw Writer и продолжающейся записи CDC-событий lag растёт.
+
+Raw Writer подтверждает offsets после загрузки и проверки всех Parquet-объектов текущего батча. После восстановления сервис продолжает чтение с сохранённых offsets.
+
+Нулевой consumer lag подтверждает отсутствие необработанных записей относительно доступных Kafka offsets, но не гарантирует завершение initial snapshot, актуальность PostgreSQL CDC или свежесть DWH.
+
+Подробнее: [Raw Writer](../raw_writer/README.md).
+
+## Восстановление после ошибок
+
+При ошибке коннектора проверить:
 
 ```bash
-docker compose down -v
+docker compose logs --tail=200 connect
+docker compose logs --tail=100 connect-init
 ```
 
-`-v` является разрушительной операцией для локального стенда: данные в named volumes удаляются.
+Дополнительно проверить:
 
-Команда полезна для проверки полного воспроизведения проекта с чистого состояния.
+- состояние connector и tasks через REST API;
+- параметры подключения к PostgreSQL;
+- состояние replication slots и publications;
+- доступность Kafka;
+- свободное место на диске PostgreSQL.
 
+После исправления конфигурации:
 
-
-Ключевая идея проекта:
-
-```text
-Бизнес-операция и Outbox INSERT выполняются в одной PostgreSQL-транзакции.
-
-После COMMIT Debezium читает Outbox INSERT из WAL.
-
-Outbox Event Router преобразует техническую CDC-запись в бизнес-событие.
-
-order_id используется как Kafka key, поэтому события одного заказа
-попадают в одну partition и сохраняют порядок.
+```bash
+docker compose run --rm connect-init
 ```
 
-## 18. Ограничения текущего стенда
+При сохранённых replication slots, source offsets и необходимом WAL коннектор может продолжить обработку с ранее сохранённой позиции.
 
-Текущая конфигурация предназначена для локальной разработки и учебного проекта.
+Удаление Kafka volumes, сброс source offsets и удаление replication slots нарушают этот механизм восстановления и требуют отдельного сценария повторной инициализации.
 
-Упрощения:
+## Ограничения
 
-- один Kafka broker;
-- replication factor = 1;
-- PostgreSQL credentials используются из общего `.env`;
-- нет отдельного Debezium service account;
-- нет TLS/SASL;
-- connector регистрируется вручную;
-- нет мониторинга WAL retention, connector lag и DLQ;
-- payload хранится как JSONB без Schema Registry.
+Текущая конфигурация предназначена для локального стенда:
 
-Для production эти аспекты потребуют отдельной настройки, но они не нужны для демонстрации основной архитектурной идеи проекта.
+- один Kafka broker/controller без отказоустойчивости;
+- replication factor 1;
+- один Kafka Connect worker;
+- подключение Debezium с общими учётными данными PostgreSQL;
+- JSON без Schema Registry;
+- отдельный DLQ не настроен;
+- автоматический мониторинг WAL retention и consumer lag не настроен.
+
+Подробнее: [архитектура платформы](../docs/architecture.md).

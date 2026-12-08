@@ -72,7 +72,7 @@ Airflow запускает обновление DWH каждые 15 минут. 
 | Core Facts | Table |
 | Data Marts | Table |
 
-Raw Writer получает новые CDC-события и подтверждает Kafka offsets после успешной записи и проверки объектов. dbt пересчитывает модели целиком при каждом build. Инкрементальная материализация dbt отложена до этапа после MVP.
+Raw Writer получает новые CDC-события и подтверждает Kafka offsets после успешной записи и проверки объектов. dbt пересчитывает модели целиком при каждом build.
 
 На контрольном наборе v2 реализованы 40 моделей (9 views,
 31 table) и 438 data tests. Полный набор тестов пройден.
@@ -236,8 +236,15 @@ compose.yaml  локальный стенд
 - [Архитектура](docs/architecture.md)
 - [Логическая модель DWH](docs/dwh/logical-model.md)
 - [Физический дизайн DWH](docs/dwh/physical-design.md)
-- [Спецификация синтетических данных](docs/data/synthetic-data-design.md)
 - [BI design](docs/dwh/bi-design.md)
-- [Superset](superset/README.md)
-- [Airflow](airflow/README.md)
 - [Интеграционное тестирование](docs/testing/end-to-end.md)
+
+## Документация компонентов
+
+- [PostgreSQL](postgres/README.md)
+- [Kafka и Debezium](kafka/README.md)
+- [Raw Writer](raw_writer/README.md)
+- [Greenplum и PXF](greenplum/README.md)
+- [dbt](dbt/README.md)
+- [Airflow](airflow/README.md)
+- [Superset](superset/README.md)

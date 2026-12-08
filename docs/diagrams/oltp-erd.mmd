@@ -1,12 +1,19 @@
+---
+config:
+  theme: neutral
+---
 erDiagram
     GENERAL_CITIES {
         bigint city_id PK
-        text city_code UQ
+        text city_code UK
         text city_name
         text region_name
         text timezone
+        numeric latitude
+        numeric longitude
         boolean is_active
         timestamptz created_at
+        timestamptz updated_at
     }
 
     CUSTOMER_CUSTOMERS {
@@ -16,8 +23,8 @@ erDiagram
         text middle_name
         date birth_date
         text gender
-        text email UQ
-        text phone UQ
+        text email UK
+        text phone UK
         boolean is_email_verified
         boolean is_phone_verified
         boolean is_blocked
@@ -48,7 +55,7 @@ erDiagram
         bigint category_id PK
         bigint parent_category_id FK
         text category_name
-        bigint sort_order UQ
+        bigint sort_order UK
         boolean is_active
         timestamptz created_at
         timestamptz updated_at
@@ -56,8 +63,8 @@ erDiagram
 
     CATALOG_MEASURES {
         bigint measure_id PK
-        text measure_name UQ
-        text symbol UQ
+        text measure_name UK
+        text symbol UK
         text description
         boolean is_active
         timestamptz created_at
@@ -66,7 +73,7 @@ erDiagram
 
     CATALOG_PROPERTY_VALUE_TYPES {
         smallint property_value_type_id PK
-        text property_value_type_name UQ
+        text property_value_type_name UK
         text description
     }
 
@@ -86,8 +93,8 @@ erDiagram
         bigint product_id PK
         bigint source_product_id FK
         bigint category_id FK
-        text product_code UQ
-        text internal_barcode UQ
+        text product_code UK
+        text internal_barcode UK
         text title
         text brand_name
         integer units_per_package
@@ -133,7 +140,7 @@ erDiagram
 
     SALES_PAYMENT_TYPES {
         smallint payment_type_id PK
-        text payment_type_name UQ
+        text payment_type_name UK
         text description
         boolean is_active
         timestamptz created_at
@@ -142,7 +149,7 @@ erDiagram
 
     SALES_DELIVERY_TYPES {
         smallint delivery_type_id PK
-        text delivery_type_name UQ
+        text delivery_type_name UK
         text description
         boolean is_active
         timestamptz created_at
@@ -151,8 +158,9 @@ erDiagram
 
     SALES_ORDERS {
         bigint order_id PK
-        text order_number UQ
+        text order_number UK
         bigint customer_id FK
+        bigint city_id FK
         smallint payment_type_id FK
         smallint delivery_type_id FK
         text status
@@ -195,25 +203,40 @@ erDiagram
         timestamptz created_at
     }
 
-    CUSTOMER_CUSTOMERS ||--o{ CUSTOMER_CUSTOMER_ADDRESSES : 1_N
-    GENERAL_CITIES ||--o{ CUSTOMER_CUSTOMER_ADDRESSES : 1_N
-    CATALOG_CATEGORIES ||--o{ CATALOG_CATEGORIES : parent_1_N
-    CATALOG_CATEGORIES ||--o{ CATALOG_PRODUCTS : 1_N
-    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCTS : source_product_1_N
-    CATALOG_PROPERTY_VALUE_TYPES ||--o{ CATALOG_PROPERTIES : 1_N
-    CATALOG_MEASURES ||--o{ CATALOG_PROPERTIES : 1_N
-    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCT_PROPERTY_VALUES : 1_N
-    CATALOG_PROPERTIES ||--o{ CATALOG_PRODUCT_PROPERTY_VALUES : 1_N
-    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCT_PRICES : 1_N
-    GENERAL_CITIES ||--o{ CATALOG_PRODUCT_PRICES : 1_N
-    GENERAL_CITIES ||--o{ STOCK_WAREHOUSES : 1_N
-    STOCK_WAREHOUSES ||--o{ STOCK_PRODUCT_STOCKS : 1_N
-    CATALOG_PRODUCTS ||--o{ STOCK_PRODUCT_STOCKS : 1_N
-    CUSTOMER_CUSTOMERS ||--o{ SALES_ORDERS : 1_N
-    SALES_PAYMENT_TYPES ||--o{ SALES_ORDERS : 1_N
-    SALES_DELIVERY_TYPES ||--o{ SALES_ORDERS : 1_N
-    SALES_ORDERS ||--o| SALES_ORDER_DELIVERY_ADDRESSES : 1_0__1
-    GENERAL_CITIES ||--o{ SALES_ORDER_DELIVERY_ADDRESSES : 1_N
-    SALES_ORDERS ||--o{ SALES_ORDER_ITEMS : 1_N
-    CATALOG_PRODUCTS ||--o{ SALES_ORDER_ITEMS : 1_N
-    SALES_ORDERS ||--o{ SALES_ORDER_STATUS_HISTORY : 1_N
+    OUTBOX_ORDER_EVENTS {
+        uuid id PK
+        bigint order_id
+        text event_type
+        jsonb payload
+        timestamptz created_at
+    }
+
+    CDC_CONTROL_DEBEZIUM_SIGNAL {
+        varchar id PK
+        varchar type
+        varchar data
+    }
+
+    CUSTOMER_CUSTOMERS ||..o{ CUSTOMER_CUSTOMER_ADDRESSES : customer
+    GENERAL_CITIES ||..o{ CUSTOMER_CUSTOMER_ADDRESSES : city
+    CATALOG_CATEGORIES |o..o{ CATALOG_CATEGORIES : parent
+    CATALOG_CATEGORIES ||..o{ CATALOG_PRODUCTS : category
+    CATALOG_PRODUCTS |o..o{ CATALOG_PRODUCTS : source_product
+    CATALOG_PROPERTY_VALUE_TYPES ||..o{ CATALOG_PROPERTIES : value_type
+    CATALOG_MEASURES |o..o{ CATALOG_PROPERTIES : measure
+    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCT_PROPERTY_VALUES : product
+    CATALOG_PROPERTIES ||--o{ CATALOG_PRODUCT_PROPERTY_VALUES : property
+    CATALOG_PRODUCTS ||--o{ CATALOG_PRODUCT_PRICES : product
+    GENERAL_CITIES ||--o{ CATALOG_PRODUCT_PRICES : city
+    GENERAL_CITIES ||..o{ STOCK_WAREHOUSES : city
+    STOCK_WAREHOUSES ||--o{ STOCK_PRODUCT_STOCKS : warehouse
+    CATALOG_PRODUCTS ||--o{ STOCK_PRODUCT_STOCKS : product
+    CUSTOMER_CUSTOMERS ||..o{ SALES_ORDERS : customer
+    GENERAL_CITIES ||..o{ SALES_ORDERS : city
+    SALES_PAYMENT_TYPES ||..o{ SALES_ORDERS : payment_type
+    SALES_DELIVERY_TYPES ||..o{ SALES_ORDERS : delivery_type
+    SALES_ORDERS ||--o| SALES_ORDER_DELIVERY_ADDRESSES : order
+    GENERAL_CITIES ||..o{ SALES_ORDER_DELIVERY_ADDRESSES : city
+    SALES_ORDERS ||--o{ SALES_ORDER_ITEMS : order
+    CATALOG_PRODUCTS ||..o{ SALES_ORDER_ITEMS : product
+    SALES_ORDERS ||..o{ SALES_ORDER_STATUS_HISTORY : order

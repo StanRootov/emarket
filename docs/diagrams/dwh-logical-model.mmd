@@ -1,167 +1,150 @@
 erDiagram
     DIM_DATE {
-        int date_key PK
+        integer date_key PK
         date full_date UK
-        int month
-        int quarter
-        int year
+        smallint year
+        smallint quarter
+        smallint month
+        integer year_month
+        smallint iso_week
+        smallint day_of_week
+        boolean is_weekend
     }
+
     DIM_CUSTOMER {
-        bigint customer_key PK
-        bigint customer_id UK
+        bigint customer_id PK
         text gender
-        text age_group
+        boolean is_blocked
         boolean is_email_verified
         boolean is_phone_verified
-        boolean is_blocked
-        timestamptz valid_from
-        timestamptz valid_to
-        boolean is_current
+        timestamptz registered_at
+        timestamptz updated_at
     }
+
     DIM_PRODUCT {
-        bigint product_key PK
-        bigint product_id UK
-        text product_code
+        bigint product_id PK
+        bigint source_product_id
+        text product_code UK
+        text internal_barcode UK
         text title
         text brand_name
         bigint category_id
         text category_name
-        int units_per_package
+        bigint root_category_id
+        text root_category_name
+        integer units_per_package
         boolean is_markdown
         numeric vat_rate
         boolean is_active
     }
+
     DIM_CITY {
-        bigint city_key PK
-        bigint city_id UK
-        text city_code
+        bigint city_id PK
+        text city_code UK
         text city_name
         text region_name
         text timezone
-    }
-    DIM_WAREHOUSE {
-        bigint warehouse_key PK
-        bigint warehouse_id UK
-        bigint city_key FK
-        text warehouse_name
+        numeric latitude
+        numeric longitude
         boolean is_active
     }
+
     DIM_PAYMENT_TYPE {
-        smallint payment_type_key PK
-        smallint payment_type_id UK
-        text payment_type_name
+        smallint payment_type_id PK
+        text payment_type_name UK
+        boolean is_active
     }
+
     DIM_DELIVERY_TYPE {
-        smallint delivery_type_key PK
-        smallint delivery_type_id UK
-        text delivery_type_name
+        smallint delivery_type_id PK
+        text delivery_type_name UK
+        boolean is_active
     }
+
     DIM_ORDER_STATUS {
-        smallint order_status_key PK
+        smallint status_key PK
         text status_code UK
         text status_name
         boolean is_final
     }
-    DIM_PROPERTY {
-        bigint property_key PK
-        bigint property_id UK
-        text property_name
-        text value_type
-        text measure_name
-        text measure_symbol
-    }
-    BRIDGE_PRODUCT_PROPERTY {
-        bigint product_key FK
-        bigint property_key FK
-        text value_text
-    }
+
     FCT_ORDER {
-        bigint order_id
-        text order_number
-        bigint customer_key FK
-        int order_date_key FK
-        bigint delivery_city_key FK
-        smallint payment_type_key FK
-        smallint delivery_type_key FK
+        bigint order_id PK
+        text order_number UK
+        bigint customer_id FK
+        bigint city_id FK
+        smallint payment_type_id FK
+        smallint delivery_type_id FK
         smallint current_status_key FK
-        int line_count
+        integer order_date_key FK
+        integer paid_date_key FK
+        integer completed_date_key FK
+        integer cancelled_date_key FK
+        integer order_count
+        bigint line_count
         bigint item_quantity
         numeric order_amount
+        bigint payment_duration_sec
+        bigint completion_duration_sec
+        bigint cancellation_duration_sec
     }
+
     FCT_ORDER_ITEM {
-        bigint order_id
+        bigint order_id PK
+        smallint line_number PK
         text order_number
-        smallint line_number
-        bigint customer_key FK
-        bigint product_key FK
-        int order_date_key FK
-        bigint delivery_city_key FK
-        smallint payment_type_key FK
-        smallint delivery_type_key FK
-        int quantity
+        bigint product_id FK
+        bigint customer_id FK
+        bigint city_id FK
+        smallint payment_type_id FK
+        smallint delivery_type_id FK
+        smallint current_status_key FK
+        integer order_date_key FK
+        integer quantity
         numeric unit_price
         numeric vat_rate
         numeric line_amount
     }
+
     FCT_ORDER_STATUS_EVENT {
-        bigint order_status_history_id
+        bigint order_status_history_id PK
         bigint order_id
         text order_number
-        bigint customer_key FK
-        int status_date_key FK
+        bigint customer_id FK
+        bigint city_id FK
+        smallint payment_type_id FK
+        smallint delivery_type_id FK
+        integer order_date_key FK
+        integer status_date_key FK
         smallint previous_status_key FK
         smallint current_status_key FK
         timestamptz status_changed_at
-        int event_count
-    }
-    FCT_STOCK_DAILY_SNAPSHOT {
-        int snapshot_date_key FK
-        bigint product_key FK
-        bigint warehouse_key FK
-        int quantity
-    }
-    FCT_PRODUCT_PRICE_DAILY_SNAPSHOT {
-        int snapshot_date_key FK
-        bigint product_key FK
-        bigint city_key FK
-        numeric amount
-    }
-    AGG_CUSTOMER_MONTHLY_ACTIVITY {
-        int month_date_key FK
-        bigint customer_key FK
-        bigint order_count
-        numeric purchase_amount
-        timestamptz last_purchase_at
+        integer event_count
     }
 
     DIM_CUSTOMER ||--o{ FCT_ORDER : customer
+    DIM_CITY ||--o{ FCT_ORDER : city
+    DIM_PAYMENT_TYPE ||--o{ FCT_ORDER : payment
+    DIM_DELIVERY_TYPE ||--o{ FCT_ORDER : delivery
     DIM_DATE ||--o{ FCT_ORDER : order_date
-    DIM_CITY ||--o{ FCT_ORDER : delivery_city
-    DIM_PAYMENT_TYPE ||--o{ FCT_ORDER : payment_type
-    DIM_DELIVERY_TYPE ||--o{ FCT_ORDER : delivery_type
-    DIM_ORDER_STATUS ||--o{ FCT_ORDER : current_status
+    DIM_DATE |o--o{ FCT_ORDER : paid_date
+    DIM_DATE |o--o{ FCT_ORDER : completed_date
+    DIM_DATE |o--o{ FCT_ORDER : cancelled_date
+    DIM_ORDER_STATUS ||--o{ FCT_ORDER : status
 
     DIM_CUSTOMER ||--o{ FCT_ORDER_ITEM : customer
     DIM_PRODUCT ||--o{ FCT_ORDER_ITEM : product
+    DIM_CITY ||--o{ FCT_ORDER_ITEM : city
+    DIM_PAYMENT_TYPE ||--o{ FCT_ORDER_ITEM : payment
+    DIM_DELIVERY_TYPE ||--o{ FCT_ORDER_ITEM : delivery
     DIM_DATE ||--o{ FCT_ORDER_ITEM : order_date
-    DIM_CITY ||--o{ FCT_ORDER_ITEM : delivery_city
-    DIM_PAYMENT_TYPE ||--o{ FCT_ORDER_ITEM : payment_type
-    DIM_DELIVERY_TYPE ||--o{ FCT_ORDER_ITEM : delivery_type
+    DIM_ORDER_STATUS ||--o{ FCT_ORDER_ITEM : status
 
     DIM_CUSTOMER ||--o{ FCT_ORDER_STATUS_EVENT : customer
+    DIM_CITY ||--o{ FCT_ORDER_STATUS_EVENT : city
+    DIM_PAYMENT_TYPE ||--o{ FCT_ORDER_STATUS_EVENT : payment
+    DIM_DELIVERY_TYPE ||--o{ FCT_ORDER_STATUS_EVENT : delivery
+    DIM_DATE ||--o{ FCT_ORDER_STATUS_EVENT : order_date
     DIM_DATE ||--o{ FCT_ORDER_STATUS_EVENT : status_date
-    DIM_ORDER_STATUS ||--o{ FCT_ORDER_STATUS_EVENT : status_roles
-
-    DIM_DATE ||--o{ FCT_STOCK_DAILY_SNAPSHOT : snapshot_date
-    DIM_PRODUCT ||--o{ FCT_STOCK_DAILY_SNAPSHOT : product
-    DIM_WAREHOUSE ||--o{ FCT_STOCK_DAILY_SNAPSHOT : warehouse
-
-    DIM_DATE ||--o{ FCT_PRODUCT_PRICE_DAILY_SNAPSHOT : snapshot_date
-    DIM_PRODUCT ||--o{ FCT_PRODUCT_PRICE_DAILY_SNAPSHOT : product
-    DIM_CITY ||--o{ FCT_PRODUCT_PRICE_DAILY_SNAPSHOT : city
-
-    DIM_DATE ||--o{ AGG_CUSTOMER_MONTHLY_ACTIVITY : month
-    DIM_CUSTOMER ||--o{ AGG_CUSTOMER_MONTHLY_ACTIVITY : customer
-
-    DIM_PRODUCT ||--o{ BRIDGE_PRODUCT_PROPERTY : product
-    DIM_PROPERTY ||--o{ BRIDGE_PRODUCT_PROPERTY : property
+    DIM_ORDER_STATUS |o--o{ FCT_ORDER_STATUS_EVENT : previous
+    DIM_ORDER_STATUS ||--o{ FCT_ORDER_STATUS_EVENT : current
