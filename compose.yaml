@@ -254,6 +254,30 @@ services:
     depends_on:
       - greenplum
 
+  dbt-docs:
+    extends:
+      service: dbt
+
+    profiles: [docs]
+
+    environment:
+      DBT_TARGET_PATH: /usr/app/dbt/target/docs
+      DBT_LOG_PATH: /usr/app/dbt/logs/docs
+
+    ports:
+      - "127.0.0.1:8081:8081"
+
+    command:
+      - /bin/sh
+      - -c
+      - |
+        dbt docs generate &&
+        exec python -m http.server 8081 \
+          --bind 0.0.0.0 \
+          --directory /usr/app/dbt/target/docs
+
+    restart: unless-stopped
+
   superset-db:
     image: postgres:16-alpine
     profiles: [bi]

@@ -96,7 +96,7 @@ Raw Writer получает новые CDC-события и подтвержд�
 cp -n docs/.env.example .env
 ```
 
-Заполнить параметры подключения и пароли в `.env`. Для датасета v2 при массовой загрузке использовались `MAX_BATCH_SIZE=10000` и `MAX_BATCH_WAIT_TIME=5`.
+Заполнить параметры подключения и пароли в `.env`. Для датасета при массовой загрузке использовались `MAX_BATCH_SIZE=10000` и `MAX_BATCH_WAIT_TIME=5`.
 
 ```bash
 docker compose config --quiet
@@ -104,7 +104,7 @@ docker compose up -d postgres
 docker compose logs -f postgres
 ```
 
-Дождаться завершения bootstrap PostgreSQL. Выход из просмотра логов: Ctrl+C.
+Дождаться завершения bootstrap PostgreSQL.
 
 Проверка сгенерированных данных:
 
@@ -137,11 +137,85 @@ docker compose up -d greenplum
 docker compose logs --tail=80 greenplum
 ```
 
-При чистом развёртывании был обнаружен сбой запуска `02_configure_pxf.sh`. Если external tables не создались, использовать [инструкцию восстановления](docs/architecture.md#bootstrap-greenplum). Перед build проверить доступность Greenplum и чтение Raw через PXF.
+Проверить доступность Greenplum:
 
 ```bash
+docker compose exec -T -u gpadmin greenplum \
+    psql -d emarket_dwh -c 'SELECT version();'
+```
+
+Проверить наличие external tables:
+
+```bash
+docker compose exec -T -u gpadmin greenplum \
+    psql -d emarket_dwh -c "
+        SELECT n.nspname, c.relname
+        FROM pg_exttable AS e
+        JOIN pg_class AS c ON c.oid = e.reloid
+        JOIN pg_namespace AS n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'raw_ext'
+        ORDER BY c.relname;
+    "
+```
+
+Ожидается девять external tables.
+
+При отсутствии external tables или ошибке настройки PXF использовать [инструкцию восстановления](greenplum/README.md#восстановление-bootstrap).
+
+Проверить чтение Raw-данных через PXF:
+
+```bash
+docker compose exec -T -u gpadmin greenplum \
+    psql -d emarket_dwh -v ON_ERROR_STOP=1 <<'SQL'
+SELECT 'tb_orders' AS source, COUNT(*) FROM raw_ext.tb_orders
+UNION ALL
+SELECT 'tb_order_items', COUNT(*) FROM raw_ext.tb_order_items
+UNION ALL
+SELECT 'tb_order_status_history', COUNT(*) FROM raw_ext.tb_order_status_history
+UNION ALL
+SELECT 'tb_customers', COUNT(*) FROM raw_ext.tb_customers
+UNION ALL
+SELECT 'tb_products', COUNT(*) FROM raw_ext.tb_products
+UNION ALL
+SELECT 'tb_categories', COUNT(*) FROM raw_ext.tb_categories
+UNION ALL
+SELECT 'tb_cities', COUNT(*) FROM raw_ext.tb_cities
+UNION ALL
+SELECT 'tb_payment_types', COUNT(*) FROM raw_ext.tb_payment_types
+UNION ALL
+SELECT 'tb_delivery_types', COUNT(*) FROM raw_ext.tb_delivery_types;
+SQL
+```
+
+При завершённом Initial Snapshot на чистом наборе данных (`scale=1`, seed `20261128`), без повторной доставки и последующих изменений, ожидаются следующие результаты:
+
+| Источник | Строк |
+| --- | ---: |
+| tb_orders | 100 000 |
+| tb_order_items | 252 935 |
+| tb_order_status_history | 455 253 |
+| tb_customers | 20 000 |
+| tb_products | 5 000 |
+| tb_categories | 20 |
+| tb_cities | 30 |
+| tb_payment_types | 3 |
+| tb_delivery_types | 2 |
+| Всего | 833 243 |
+
+После успешной проверки выполнить первоначальную сборку DWH:
+
+```bash
+docker compose run --rm dbt dbt debug
 docker compose run --rm dbt dbt build
 ```
+
+Ожидаемый результат:
+
+```text
+PASS=478 WARN=0 ERROR=0 SKIP=0 TOTAL=478
+```
+
+Выполняются 40 моделей и 438 data tests.
 
 ### Запуск BI
 
