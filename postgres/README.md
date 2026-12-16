@@ -33,6 +33,7 @@ postgres/
 │   └── 06_create_debezium_signal.sql
 └── queries/
     ├── validate_synthetic_data.sql
+    ├── validate_create_order.sql
     ├── generate_orders.sql
     └── change_order_status.sql
 ```
@@ -116,6 +117,31 @@ ORDER BY routine_name;
 
 Ожидаются `create_order` и `change_order_status`.
 
+Проверка сигнатуры процедуры:
+
+```sql
+SELECT pg_get_function_identity_arguments(p.oid)
+FROM pg_proc AS p
+JOIN pg_namespace AS n ON n.oid = p.pronamespace
+WHERE n.nspname = 'sales'
+  AND p.proname = 'create_order'
+  AND p.prokind = 'p';
+```
+
+Ожидается одна сигнатура с обязательным аргументом `p_items jsonb`.
+
+### Обновление процедуры в существующей базе
+
+Без удаления volume или повторной генерации данных:
+
+```bash
+docker compose exec -T postgres sh -c \
+    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+    < postgres/init/04_create_order_procedure.sql
+```
+
+Скрипт в одной транзакции удаляет прежнюю сигнатуру без `p_items` и создаёт или обновляет новую. Повторный запуск допустим. Остальные init-скрипты выполнять не требуется.
+
 ## Синтетические данные
 
 Генератор реализован в SQL и загружает данные в рамках одной транзакции. Для воспроизводимости используются независимые детерминированные потоки псевдослучайных значений на основе seed, идентификатора сущности и имени атрибута.
@@ -189,15 +215,19 @@ Outbox не имеет физического FK на заказ. Debezium Outbo
 
 ### Создание заказа
 
-Процедура `sales.create_order` принимает номер заказа, клиента, город, способы оплаты и доставки, а также необязательный срок окончания резерва.
+Процедура `sales.create_order` принимает номер заказа, клиента, город, способы оплаты и доставки, обязательный массив товарных позиций `p_items jsonb` и необязательный срок окончания резерва.
 
 В рамках транзакции вызывающей стороны выполняются:
 
-1. INSERT в `sales.tb_orders` со статусом `waiting_for_payment`.
-2. INSERT начального статуса в `sales.tb_order_status_history`.
-3. INSERT события `order.created` в `outbox.tb_order_events`.
+1. Проверка, что `p_items` — непустой JSON-массив.
+2. INSERT в `sales.tb_orders` со статусом `waiting_for_payment`.
+3. INSERT товарных позиций в `sales.tb_order_items` через `jsonb_to_recordset`.
+4. INSERT начального статуса в `sales.tb_order_status_history`.
+5. INSERT события `order.created` в `outbox.tb_order_events`.
 
-Процедура не добавляет товарные позиции и адрес доставки. Она используется для проверки бизнес-событий; полноценный сквозной сценарий дополняет заказ необходимыми данными в рамках транзакции.
+Каждый элемент массива содержит `line_number`, `product_id`, `quantity`, `unit_price` и `vat_rate`. Ограничения таблиц проверяют обязательные поля, уникальность номера позиции в заказе, ссылочную целостность и допустимость значений. При ошибке операция откатывается целиком. Формат Outbox-события не изменён.
+
+Адрес доставки в процедуре не создаётся; расчёт цены, резервирование остатков и другие операции Order Service не реализованы.
 
 ### Изменение статуса
 
@@ -269,7 +299,17 @@ ORDER BY pubname, schemaname, tablename;
 
 ## Проверка бизнес-операций
 
-Выполнять на тестовом стенде после запуска Debezium:
+Проверка контракта `sales.create_order` на синтетическом наборе данных:
+
+```bash
+docker compose exec -T postgres sh -c \
+    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+    < postgres/queries/validate_create_order.sql
+```
+
+Скрипт проверяет создание заказа с двумя позициями, начального статуса и Outbox-события, отклонение пустого или некорректного массива и откат при нарушении ограничения позиции. В конце выполняется `ROLLBACK`: изменения строк не сохраняются, но значения identity-последовательностей могут быть израсходованы.
+
+Проверку доставки бизнес-событий выполняем на тестовом стенде после запуска Debezium:
 
 ```bash
 docker compose exec -T postgres sh -c \
@@ -281,7 +321,7 @@ docker compose exec -T postgres sh -c \
     < postgres/queries/change_order_status.sql
 ```
 
-Первый скрипт создаёт до десяти заказов через `sales.create_order`, второй выбирает последний тестовый заказ `ORD-TEST-*` в статусе `waiting_for_payment` и переводит его в `paid`. Для второго скрипта требуется подходящий тестовый заказ.
+Первый скрипт создаёт до десяти заказов через `sales.create_order` с одной товарной позицией по цене в городе заказа, второй выбирает последний тестовый заказ `ORD-TEST-*` в статусе `waiting_for_payment` и переводит его в `paid`. Для второго скрипта требуется подходящий тестовый заказ.
 
 
 Проверить Outbox-записи:

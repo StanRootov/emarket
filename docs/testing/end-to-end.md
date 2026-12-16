@@ -57,46 +57,37 @@ FROM marts.mart_orders;
 
 ## E2E-01. Создание заказа
 
-Заказ создан через процедуру `sales.create_order`. Товарная позиция добавлена в той же транзакции. Использованы существующие покупатель, город, товар, способы оплаты и доставки.
+Заказ создан через процедуру `sales.create_order`
 
 ### Скрипт создания заказа
 
-Восстановленный вариант сценария использует фактические идентификаторы сущностей, выбранных при тестировании. На исходном датасете v2 они соответствуют первому завершённому заказу, использованному в тесте.
+Сценарий повторного прогона использует идентификаторы сущностей исходного теста. Перед выполнением обновить процедуру в существующей базе по [инструкции PostgreSQL](../../postgres/README.md#обновление-процедуры-в-существующей-базе).
 
 ```sql
 BEGIN;
 
 CALL sales.create_order(
-    'ORD-E2E-001',
-    1::bigint,
-    18::bigint,
-    3::smallint,
-    1::smallint,
-    clock_timestamp() + interval '30 minutes'
+    p_order_number           => 'ORD-E2E-001',
+    p_customer_id            => 1::bigint,
+    p_city_id                => 18::bigint,
+    p_payment_type_id        => 3::smallint,
+    p_delivery_type_id       => 1::smallint,
+    p_items                  => '[
+        {
+            "line_number": 1,
+            "product_id": 1604,
+            "quantity": 2,
+            "unit_price": 1000.00,
+            "vat_rate": 10
+        }
+    ]'::jsonb,
+    p_reservation_expires_at => clock_timestamp() + interval '30 minutes'
 );
-
-INSERT INTO sales.tb_order_items (
-    order_id,
-    line_number,
-    product_id,
-    quantity,
-    unit_price,
-    vat_rate
-)
-SELECT
-    order_id,
-    1,
-    1604,
-    2,
-    1000.00,
-    10
-FROM sales.tb_orders
-WHERE order_number = 'ORD-E2E-001';
 
 COMMIT;
 ```
 
-При повторном тестировании заменить `ORD-E2E-001` на новый уникальный номер в обоих местах и убедиться, что используемые идентификаторы существуют в OLTP. Тестовый заказ из исходного прогона сохранён. Не выполнять скрипт повторно с тем же номером.
+При повторном тестировании заменить `ORD-E2E-001` на новый уникальный номер, проверить наличие используемых идентификаторов и получить новый `order_id` по номеру заказа.
 
 ### Доставка CDC
 

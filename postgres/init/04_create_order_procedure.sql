@@ -1,3 +1,7 @@
+BEGIN;
+
+DROP PROCEDURE IF EXISTS sales.create_order(text, bigint, bigint, smallint, smallint, timestamptz);
+
 CREATE OR REPLACE PROCEDURE sales.create_order
 (
     p_order_number           text,
@@ -5,6 +9,7 @@ CREATE OR REPLACE PROCEDURE sales.create_order
     p_city_id                bigint,
     p_payment_type_id        smallint,
     p_delivery_type_id       smallint,
+    p_items                  jsonb,
     p_reservation_expires_at timestamptz DEFAULT NULL
 )
 LANGUAGE plpgsql
@@ -14,6 +19,25 @@ DECLARE
     v_order_id   bigint;
     v_created_at timestamptz;
 BEGIN
+    IF p_items IS NULL OR jsonb_typeof(p_items) <> 'array' THEN
+        RAISE EXCEPTION 'p_items must be a non-empty JSON array'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF jsonb_array_length(p_items) = 0 THEN
+        RAISE EXCEPTION 'p_items must be a non-empty JSON array'
+            USING ERRCODE = '22023';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM jsonb_array_elements(p_items) AS item(value)
+        WHERE jsonb_typeof(item.value) <> 'object'
+    ) THEN
+        RAISE EXCEPTION 'p_items must contain JSON objects'
+            USING ERRCODE = '22023';
+    END IF;
+
     INSERT INTO sales.tb_orders
     (
         order_number,
@@ -40,6 +64,31 @@ BEGIN
     INTO
         v_order_id,
         v_created_at;
+
+    INSERT INTO sales.tb_order_items
+    (
+        order_id,
+        line_number,
+        product_id,
+        quantity,
+        unit_price,
+        vat_rate
+    )
+    SELECT
+        v_order_id,
+        i.line_number,
+        i.product_id,
+        i.quantity,
+        i.unit_price,
+        i.vat_rate
+    FROM jsonb_to_recordset(p_items) AS i
+    (
+        line_number smallint,
+        product_id  bigint,
+        quantity    integer,
+        unit_price  numeric(12, 2),
+        vat_rate    numeric(5, 2)
+    );
 
     INSERT INTO sales.tb_order_status_history
     (
@@ -78,3 +127,5 @@ BEGIN
     );
 END;
 $$;
+
+COMMIT;
